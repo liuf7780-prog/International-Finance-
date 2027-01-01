@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>汇率复习地图</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="lib/figtree.css">
+<link rel="stylesheet" href="lib/katex.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#0b0d12,#f3f5f9);--mut:light-dark(#566072,#a9b2c1);--rule:light-dark(#dde1e8,#2c3340);--soft:light-dark(#f2f4f7,#181d27);--red:light-dark(#e6261f,#ff5d55);--blue:light-dark(#0a5cff,#5f94ff);--amber:#ffb400;--green:light-dark(#00864b,#2bc47f);--purple:light-dark(#7a2fd0,#b993ff);--pink:light-dark(#c01878,#ff7cc0);--teal:light-dark(#00707d,#45d3e2);--note:light-dark(#ffedb3,#40340f);--pt:light-dark(#fff,#0b0d12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*,::before{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:78px}
+:root{--gx:max(20px,4vw);--rp:clamp(46px,6vw,76px);--rx:clamp(8px,1.4vw,18px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 Figtree,"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}
+p,li{text-wrap:pretty}
+button{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 var(--gx)}
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.nav .wrap{display:flex;align-items:center;gap:clamp(2px,1vw,10px);min-height:62px}
+.nav a{display:flex;align-items:center;gap:8px;min-height:48px;min-width:44px;justify-content:center;padding:0 5px;color:var(--mut);text-decoration:none;font-weight:700;border-radius:24px}
+.nav a.on{color:var(--ink)}
+.nav a.on i{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--lc)}
+.nav a span{display:none}
+@media(min-width:760px){.nav a.on span{display:inline}.nav a{padding:0 10px}}
+@media(min-width:1240px){.nav a span{display:inline}.nav a{padding:0 7px}.nav .wrap{gap:4px}}
+i.n{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--lc);color:var(--on);font:800 18px/1 Figtree,"Microsoft YaHei",sans-serif;flex:none}
+.nav .chk{margin-left:auto}
+.top{padding-block:clamp(26px,4vw,48px) clamp(18px,3vw,30px)}
+.ln{display:flex;align-items:center;gap:12px;font-weight:700}
+.ln i.n{width:44px;height:44px;font-size:24px}
+h1,.dt{font-weight:800;font-size:clamp(32px,5.2vw,52px);line-height:1.12;letter-spacing:-.01em;margin:14px 0 10px;text-wrap:balance}
+h1 span,.dt span{display:inline-block}
+.lead{max-width:44em;color:var(--mut)}
+.day{--on:var(--pt);position:relative}
+.day+.day{border-top:14px solid var(--lc);margin-top:30px}
+.go{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.go a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:2px solid var(--rule);border-radius:22px;color:inherit;text-decoration:none;font-size:15px;font-weight:700}
+.go a b{color:var(--lc)}.day[style*=amber] .go a b{color:inherit}
+.rail{position:relative;padding-left:var(--rp);margin-top:26px}
+.rail::before{content:"";position:absolute;left:var(--rx);top:0;bottom:0;width:10px;border-radius:5px;background:var(--lc)}
+.st{position:relative;padding-block:clamp(22px,3vw,38px)}
+.st+.st{border-top:1px solid var(--rule)}
+.st::before{content:"";position:absolute;left:calc(var(--rx) + 5px - 16px - var(--rp));top:calc(clamp(22px,3vw,38px) + 2px);width:32px;height:32px;border-radius:50%;background:var(--bg);border:7px solid var(--ink)}
+#map .st::before{display:none}
+.sh{font-weight:800;font-size:clamp(23px,3vw,31px);line-height:1.2;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-bottom:16px}
+.sh .cd{background:var(--lc);color:var(--on);border-radius:8px;padding:1px 10px;font-size:.72em;align-self:center}
+.sh small{font-weight:500;font-size:.62em;color:var(--mut)}
+h4{margin:0;font-weight:800;font-size:18px;line-height:1.35}
+.two{display:grid;gap:18px 34px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.two>div{display:grid;gap:14px;align-content:start}
+.gap{margin-top:20px}
+.fx{position:relative;background:var(--soft);border-radius:14px;padding:12px 16px;overflow-x:auto;overflow-y:hidden}
+.fx>small{display:block;color:var(--mut);font-size:14px;line-height:1.4}
+.fx .katex-display{margin:8px 0;text-align:left}
+.fx .katex-display>.katex{text-align:left}
+.pt{list-style:none;display:grid;gap:9px}
+.pt li{position:relative;padding-left:20px}
+p a,li a{color:var(--blue);font-weight:700;text-underline-offset:3px}
+sub,sup{line-height:0}
+.chk b{font:inherit}
+.pt li::before{content:"";position:absolute;left:2px;top:.62em;width:9px;height:9px;border-radius:50%;background:var(--lc)}
+.me{background:var(--note);border-radius:3px 16px 16px 16px;padding:11px 16px}
+.me b{display:block;font-size:14px}
+.ask{border:2px solid var(--blue);border-radius:14px;padding:10px 16px}
+.ask b{display:block;font-weight:800}
+.ask small{color:var(--blue);font-size:14px;font-weight:700}
+.no{border:2px solid var(--red);border-radius:14px;padding:10px 16px}
+.no b:first-child{color:var(--red);margin-right:8px}
+.bars{display:grid;gap:9px}
+.bars>div{display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:10px;align-items:center}
+.bars>div>span{color:var(--mut);font-size:15px}
+.bars i{display:flex;align-items:center;justify-content:flex-end;min-height:38px;border-radius:7px;padding:0 10px;font:800 17px/1 Figtree,"Microsoft YaHei",sans-serif;color:var(--pt);white-space:nowrap}
+.bk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.bk svg{width:42px;height:42px}
+.bk b{font-size:20px;margin-left:4px}
+.pic{background:var(--soft);border-radius:18px;padding:14px}
+.fig{display:grid;gap:18px 30px;grid-template-columns:minmax(0,1fr);background:var(--soft);border-radius:22px;padding:clamp(14px,2.4vw,28px)}
+@media(min-width:980px){.fig{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:center}}
+.fig svg,.pic svg{display:block;width:100%;height:auto;max-width:680px;margin:0 auto;font-family:Figtree,"PingFang SC","Microsoft YaHei",sans-serif}
+.fig [data-k]{transition:opacity .25s}
+.fig .off{opacity:.13}
+.fig svg [role=button]{cursor:pointer}
+.fig svg [role=button]:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.bx{fill:var(--bg);stroke:var(--ink);stroke-width:5}
+.rd{fill:none;stroke-width:15;stroke-linecap:butt;stroke-linejoin:round}
+.fig text,.pic text{fill:var(--ink);text-anchor:middle}
+.t1{font-size:28px;font-weight:700}.t2{font-size:26px;font-weight:500}.tn{font-size:29px;font-weight:800}
+.fig .tl,.pic .tl{text-anchor:start}
+.walk .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.walk .bar b{margin-right:auto;font-size:19px;font-weight:800}
+.walk button{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--ink);background:transparent;font-weight:700;cursor:pointer}
+.walk button.main{background:var(--ink);color:var(--bg)}
+.walk button:focus-visible,.walk li:focus-visible,.chk:focus-within,a:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.walk ol{list-style:none;display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.walk li{position:relative;flex:0 0 88%;scroll-snap-align:start;background:var(--bg);border-radius:14px;padding:12px 16px;border:3px solid transparent;cursor:pointer}
+.walk li.on{border-color:var(--lc)}
+.walk li b{display:block;font-weight:800}
+.walk li p{font-size:16px;line-height:1.5}
+.walk li .fx{padding:4px 0 0;background:none;font-size:15px}
+.walk li .katex-display{margin:4px 0}
+@media(min-width:980px){.walk ol{display:grid;gap:8px;overflow:visible;padding:0}.walk li{padding:9px 14px}}
+.fl{list-style:none;display:flex;flex-wrap:wrap;gap:8px 0}
+.fl li{display:flex;align-items:center;font-weight:700;font-size:16px;line-height:1.35}
+.fl li span{background:var(--bg);border:3px solid var(--c,var(--ink));border-radius:12px;padding:7px 12px}
+.fl li+li::before{content:"";flex:none;width:0;height:0;margin:0 7px;border:8px solid transparent;border-left:12px solid var(--c,var(--ink));border-right:0}
+.box{background:var(--soft);border-radius:18px;padding:16px 18px;display:grid;gap:10px;align-content:start}
+.lanes{display:grid;gap:12px}
+.lr{display:grid;gap:8px 16px;grid-template-columns:minmax(0,1fr)}
+.lr>h4{color:var(--mut);font-size:16px}
+.lr>div{display:grid;gap:4px;align-content:center;border:3px solid var(--c);border-radius:14px;padding:8px 14px}
+.lr>div .fx{padding:0;background:none}
+.out{font-style:normal;font-weight:800;font-size:16px}
+.lr>div>em{font-style:normal;font-weight:800;font-size:14px;color:var(--c)}
+@media(min-width:880px){.lr{grid-template-columns:5.6em minmax(0,1fr) minmax(0,1fr);align-items:stretch}.lr>h4{align-self:center}.lr+.lr em{display:none}}
+.tb{width:100%;border-collapse:collapse}
+.tb th{text-align:left;font-size:14px;color:var(--mut);font-weight:700;padding:6px 10px 6px 0}
+.tb td{border-top:1px solid var(--rule);padding:10px 10px 10px 0;vertical-align:top}
+.tb td:first-child{font-weight:800}
+.a4{counter-reset:a;list-style:none;display:grid;gap:10px 34px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:880px){.a4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.a4 li{border-top:1px solid var(--rule);padding-top:10px}
+.a4 b{display:block}
+.chk{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px;border-radius:22px;background:var(--soft);font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+.chk input{width:20px;height:20px;accent-color:var(--blue);margin:0}
+.mask .fx .katex-html{filter:blur(9px);user-select:none}
+.mask .fx{cursor:pointer}
+.mask .fx.show .katex-html{filter:none}
+footer{color:var(--mut);font-size:14px;padding-block:26px 60px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(max-width:700px){:root{--gx:16px;--rp:34px;--rx:3px}body{font-size:16px}.fx .katex{font-size:1.06em}.pic{margin-inline:calc(-1*(var(--gx) + var(--rp))) calc(-1*var(--gx));border-radius:0;padding:14px 12px;position:relative;z-index:1}.tb{font-size:15px}.fig{position:relative;z-index:1;margin-inline:calc(-1*var(--gx));border-radius:0;padding:16px 12px}.rail .fig{margin-left:calc(-1*(var(--gx) + var(--rp)))}.walk .bar b{flex:1 1 100%}.nav .wrap{gap:2px}.nav a{padding:0;min-width:28px;flex:1 1 28px;max-width:46px}.nav i.n{width:30px;height:30px;font-size:16px}.nav a.on i{box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--lc)}.chk{padding:0 9px;gap:6px}.chk span{display:none}#map .pic{margin-inline:calc(-1*var(--gx))}}
+@media(max-width:340px){.nav a{min-width:26px;flex-basis:26px}.nav i.n{width:26px;height:26px}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="选一天"><div class="wrap"><a href="#map" style="--lc:var(--ink);--on:var(--bg)"><i class="n">总</i><span>总图</span></a><a href="#day1" style="--lc:var(--red);--on:var(--pt)"><i class="n">1</i><span>报价和 forward</span></a><a href="#day2" style="--lc:var(--blue);--on:var(--pt)"><i class="n">2</i><span>CIP 和 UIP</span></a><a href="#day3" style="--lc:var(--amber);--on:#0b0d12"><i class="n">3</i><span>Carry trade</span></a><a href="#day4" style="--lc:var(--green);--on:var(--pt)"><i class="n">4</i><span>PPP 和 RIP</span></a><a href="#day5" style="--lc:var(--purple);--on:var(--pt)"><i class="n">5</i><span>分散和 alpha</span></a><a href="#day6" style="--lc:var(--pink);--on:var(--pt)"><i class="n">6</i><span>选模型</span></a><a href="#day7" style="--lc:var(--teal);--on:var(--pt)"><i class="n">7</i><span>套利的限制</span></a><label class="chk"><input type="checkbox" id="mask" aria-label="遮住公式"><b>遮<span>住</span>公式</b></label></div></nav>
+<main id="app"></main>
+<script src="lib/katex.min.js"></script>
+<script>
+{
+const R=String.raw,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+
+/* ---------- building blocks ---------- */
+const fx=(tex,lab)=>`<div class="fx">${lab?`<small>${lab}</small>`:''}<div data-tex="${esc(tex)}"></div></div>`;
+const pt=(...a)=>`<ul class="pt">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+const me=()=>'';
+const ask=(q,a)=>`<div class="ask"><small>常见疑问</small><b>${q}</b><p>${a}</p></div>`;
+const no=s=>`<p class="no"><b>别混</b>${s}</p>`;
+const bars=a=>`<div class="bars">${a.map(([l,w,v,c])=>`<div><span>${l}</span><div style="display:flex;align-items:center;gap:10px"><i style="flex:0 0 ${w}%;background:var(--${c});${c==='amber'?'color:#0b0d12':''}">${w<25?'':v}</i>${w<25?`<em class="out">${v}</em>`:''}</div></div>`).join('')}</div>`;
+const flow=(c,...a)=>`<ol class="fl" style="--c:var(--${c})">${a.map(x=>`<li><span>${x}</span></li>`).join('')}</ol>`;
+const tb=(h,...r)=>`<table class="tb"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(y=>`<td>${y}</td>`).join('')}</tr>`).join('')}</table>`;
+const lanes=rows=>`<div class="lanes">${rows.map(([h,a,b])=>`<div class="lr"><h4>${h}</h4><div style="--c:var(--blue)"><em>方法一</em>${a}</div><div style="--c:var(--green)"><em>方法二</em>${b}</div></div>`).join('')}</div>`;
+const basket='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="18" cy="17" r="7" fill="#e6261f"/><circle cx="30" cy="16" r="8" fill="#ffb400"/><path d="M9 22C9 2 39 2 39 22" fill="none" stroke="currentColor" stroke-width="3"/><path d="M4 21h40l-5 23H9z" fill="#c98b4b"/><path d="M4 21h40l-1.4 6H5.4z" fill="#a86f34"/><path d="M17 27l1.500 17M31 27l-1.500 17M24 27v17" stroke="#a86f34" stroke-width="2"/></svg>';
+const baskets=(l,n,t)=>`<div><p>${l}</p><div class="bk">${basket.repeat(n)}<b>${t}</b></div></div>`;
+const st=(id,cd,en,zh,a,b)=>`<section class="st" id="${id}" data-go="${cd} ${en}"><h3 class="sh"><span class="cd">${cd}</span>${en}<small>${zh}</small></h3>${b?`<div class="two"><div>${a}</div><div>${b}</div></div>`:a}</section>`;
+const fig=(svg,title,steps)=>`<figure class="fig"><div>${svg}</div><div class="walk"><div class="bar"><b>${title}</b><button data-w="-1">上一步</button><button class="main" data-w="1">走一遍</button></div><ol>${steps.map(s=>`<li tabindex="0" data-on="${s[0]}"><b>${s[1]}</b><p>${s[2]}</p>${s[3]?fx(s[3]):''}</li>`).join('')}</ol></div></figure>`;
+const pic=svg=>`<figure class="pic">${svg}</figure>`;
+const day=(n,c,on,topic,title,lead,body)=>`<section class="day" id="day${n}" style="--lc:var(--${c});--on:${on}"><header class="top wrap"><p class="ln"><i class="n">${n}</i>Day ${n} · ${topic}</p><h2 class="dt">${title.map(x=>`<span>${x}</span>`).join('')}</h2><p class="lead">${lead}</p><div class="go"></div></header><div class="wrap">${body}</div></section>`;
+
+/* ---------- drawing ---------- */
+const svg=(w,h,lab,...a)=>`<svg viewBox="0 0 ${w} ${h}" role="group" aria-label="${lab}">${a.join('')}</svg>`;
+const tx=(x,y,s,cls='t1',css='')=>`<text x="${x}" y="${y}" class="${cls}" style="${css}">${s}</text>`;
+const bw=(k,x,y,w,h,lines,c='ink',big=lines.length>1)=>{const n=lines.length,top=y-(n-1)*19+10;return `<g data-k="${k}" role="button" tabindex="0" aria-label="${lines.join('，')}"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="22" class="bx" style="stroke:var(--${c})"/>${lines.map((s,i)=>`<text x="${x}" y="${top+i*38}" class="${i===n-1&&big?'tn':'t2'}">${s}</text>`).join('')}</g>`};
+const box=(k,x,y,a,b,n,c='ink')=>`<g data-k="${k}" role="button" tabindex="0" aria-label="${a}"><rect x="${x-121}" y="${y-62}" width="242" height="124" rx="24" class="bx" style="stroke:var(--${c})"/><text x="${x}" y="${y-26}" class="t1">${a}</text><text x="${x}" y="${y+6}" class="t2">${b}</text><text x="${x}" y="${y+44}" class="tn">${n}</text></g>`;
+const tip={r:'l-30-20v40z',l:'l30-20v40z',u:'l-20 30h40z',d:'l-20-30h40z'};
+const road=(k,d,c,x,y,w,s,o={})=>`<g data-k="${k}" role="button" tabindex="0" aria-label="${s}"><path d="${d}" stroke="transparent" stroke-width="46" fill="none"/><path d="${d}" stroke="var(--${c})" class="rd"${o.dash?' stroke-dasharray="20 12"':''}/>${o.to?`<path d="M${o.to[0]} ${o.to[1]}${tip[o.to[2]]}" fill="var(--${c})"/>`:''}${s?`<rect x="${x-w/2}" y="${y-26}" width="${w}" height="52" rx="26" fill="var(--${c})"/><text x="${x}" y="${y+9}" style="font-size:${o.z||26}px;font-weight:800;fill:${o.tc||(c==='amber'?'#0b0d12':c==='ink'?'var(--bg)':'var(--pt)')}">${s}</text>`:''}</g>`;
+
+/* overview ring: which day covers which stretch */
+const nodes=(c)=>box('b',360,622,'利率差','i$ − i£','3% − 5% = −2%',c)+box('l',132,344,'forward 比 spot','(F − S) ÷ S','约 −2%',c)+box('t',360,68,'预期汇率变化','(E[S] − S) ÷ S','约 −2%',c)+box('r',588,344,'预期通胀差','E[π$] − E[π£]','1% − 3% = −2%',c);
+const map=svg(720,690,'前四天的总图：四个数都是约 2%，Day 2 连左边，Day 3 在中间断开，Day 4 连右边',
+ road('cip','M240 622H196L132 558V404','blue',132,470,104,'CIP'),road('uh','M132 284V132L196 68H240','blue',132,212,96,'UH'),road('uip','M360 128V316M360 504V562','blue',360,236,104,'UIP'),
+ `<g data-k="ct" role="button" tabindex="0" aria-label="Carry trade"><path d="M360 324V372M360 448V500" stroke="var(--amber)" stroke-width="15" stroke-dasharray="12 9" fill="none"/><rect x="262" y="372" width="196" height="76" rx="26" fill="var(--amber)"/><text x="360" y="403" style="font-size:26px;font-weight:800;fill:#0b0d12">现实里常断</text><text x="360" y="433" style="font-size:26px;font-weight:800;fill:#0b0d12">carry trade</text></g>`,
+ road('rp','M480 68H524L588 132V284','green',588,212,176,'预期 RPPP'),road('rip','M588 404V558L524 622H480','green',588,470,186,'Fisher + RIP'),nodes('red'));
+const ring=svg(720,690,'四个数都是约 2%，由 CIP、UH、UIP、预期 relative PPP、Fisher 加 RIP 连起来',
+ road('cip','M240 622H196L132 558V404','blue',132,470,104,'CIP'),road('uh','M132 284V132L196 68H240','amber',132,212,96,'UH'),road('uip','M360 128V562','red',360,345,104,'UIP'),
+ road('rp','M480 68H524L588 132V284','green',588,212,176,'预期 RPPP'),road('rip','M588 404V558L524 622H480','ink',588,470,186,'Fisher + RIP'),nodes('ink'));
+
+/* Day 1 */
+const quote=svg(720,250,'S($/£) = 1.3545 读成分数：美元在上，英镑在下',tx(190,92,'$1.3545','t1','font-size:62px;font-weight:800;fill:var(--blue)'),'<rect x="60" y="116" width="260" height="10" rx="5" fill="var(--ink)"/>',tx(190,196,'£1','t1','font-size:62px;font-weight:800;fill:var(--red)'),tx(370,72,'上面 d：拿来付的钱','t1 tl'),tx(370,106,'今天是美元','t2 tl'),tx(370,176,'下面 f：被定价的货币','t1 tl'),tx(370,210,'今天是英镑','t2 tl'));
+const chain=svg(720,300,'欧元先换美元，再换加元，等于直接换',road('x1','M168 126H254','blue',225,42,144,'× 1.0924',{to:[282,126,'r']}),road('x2','M438 126H526','blue',495,42,144,'× 1.2985',{to:[554,126,'r']}),road('x3','M90 172V222L122 254H600L632 222V200','green',360,254,170,'× 1.4185',{to:[632,174,'u']}),bw('e',90,126,156,92,['€1'],'ink',1),bw('u',360,126,156,92,['$1.0924'],'ink',1),bw('c',633,126,158,92,['C$1.4185'],'ink',1));
+const tri=svg(720,640,'三角套利：欧元换英镑，英镑换美元，美元换回欧元',road('eg','M252 110H440','red',346,110,140,'÷ 1.1555',{to:[468,110,'r']}),road('gd','M590 172V470L540 520H510','blue',590,330,150,'× 1.5386',{to:[482,520,'l']}),road('de','M238 520H180L130 470V200','green',130,340,150,'× 0.7639',{to:[130,172,'u']}),tx(346,64,'直接市场','t2'),bw('e',130,110,242,124,['出发 €1000 万','回来 €1017 万'],'ink'),bw('g',590,110,242,124,['英镑','£865.4 万']),bw('d',360,520,242,124,['美元','$1331.5 万']));
+const counter=svg(720,310,'GBPUSD 的 bid 是 1.2991，ask 是 1.3000','<rect x="150" y="236" width="420" height="16" rx="8" fill="var(--amber)"/><path d="M180 176V236M540 176V236" stroke="var(--ink)" stroke-width="6"/>',bw('l',180,100,280,140,['你卖英镑','只拿到 bid','$1.2991'],'red'),bw('r',540,100,280,140,['你买英镑','要付 ask','$1.3000'],'blue'),tx(360,292,'中间差 $0.0009，归 dealer'));
+const P=z=>[360+z*92,318-232*Math.exp(-z*z/2)].map(v=>v.toFixed(1)).join(' ');
+const curve=(a,b)=>Array.from({length:81},(_,i)=>P(a+(b-a)*i/80)).join('L');
+const bell=svg(720,400,'未来汇率的正态分布，均值 1.53，标准差 0.06',`<path d="M${360-184} 318L${curve(-2,2)}L${360+184} 318Z" fill="var(--red)" opacity=".28"/><path d="M${360-92} 318L${curve(-1,1)}L${360+92} 318Z" fill="var(--red)" opacity=".38"/><path d="M${curve(-3.3,3.3)}" fill="none" stroke="var(--ink)" stroke-width="7"/><path d="M40 318H680" stroke="var(--ink)" stroke-width="5"/>`,...[[-2,'1.41'],[-1,'1.47'],[0,'1.53'],[1,'1.59'],[2,'1.65']].map(([z,s])=>`<path d="M${360+z*92} 318v12" stroke="var(--ink)" stroke-width="5"/>`+tx(360+z*92,358,s,'tn')),tx(360,232,'68%','t1','font-weight:800'),tx(360,390,'95% 落在 1.41 到 1.65','t2'));
+const lock=svg(720,392,'不锁：90 天后按当天汇率买；锁：今天定 1.53',tx(140,30,'今天','t2'),tx(568,30,'90 天后','t2'),road('n','M262 112H400','red',334,112,0,'',{dash:1,to:[430,112,'r']}),road('y','M262 296H400','green',334,296,0,'',{to:[430,296,'r']}),bw('n1',140,112,244,120,['什么都不做','不知道多贵'],'red'),bw('n2',568,112,276,120,['按当天汇率买','英镑涨就多付'],'red'),bw('y1',140,296,244,120,['签 forward','定价 $1.53'],'green'),bw('y2',568,296,276,120,['一定付 $153 万','收 £100 万'],'green'));
+
+/* Day 2 */
+const sq=svg(720,650,'两条路从 £1 出发：直接存英镑，或者绕道美元再换回来',tx(140,30,'今天','t2'),tx(580,30,'一年后','t2'),
+ road('top','M261 130H430','blue',346,130,146,'存 × 1.12',{to:[459,130,'r']}),road('lf','M140 192V430','ink',140,316,160,'卖 × 1.60',{to:[140,458,'d']}),road('bt','M261 520H430','ink',346,520,146,'存 × 1.08',{to:[459,520,'r']}),
+ road('cip','M520 458V220','green',520,392,92,'÷ F',{to:[520,192,'u']}),road('uip','M642 458V220','red',630,268,176,'÷ E[S(t+1)]',{to:[642,192,'u'],dash:1}),
+ bw('a',140,130,242,124,['今天的英镑','£1']),bw('d',580,130,242,124,['一年后的英镑','£1.12']),bw('b',140,520,242,124,['今天的美元','$1.60']),bw('c',580,520,242,124,['一年后的美元','$1.728']));
+const sqba=svg(720,650,'借 $1 绕道英镑的四步，每步用 bid 还是 ask',tx(140,30,'今天','t2'),tx(580,30,'一年后','t2'),
+ road('lf','M140 458V220','red',140,326,206,'÷ 1.1642 ask',{to:[140,192,'u']}),road('top','M261 130H430','blue',346,130,162,'× 1.02 bid',{to:[459,130,'r']}),road('rt','M580 192V430','blue',580,326,192,'× 1.25 bid',{to:[580,458,'d']}),road('cmp','M261 520H459','green',360,520,190,'多 $0.0589'),
+ bw('b',140,520,242,124,['借 $1，要还','$1.03625']),bw('a',140,130,242,124,['换成英镑','£0.8590']),bw('d',580,130,242,124,['一年后','£0.8761']),bw('c',580,520,242,124,['换回美元','$1.0952']));
+
+/* Day 3 */
+const merge=svg(720,790,'方法一和方法二在一年后停在同一个位置',tx(180,34,'方法一：借钱和存钱','t1','fill:var(--blue);font-weight:800'),tx(540,34,'方法二：只签 forward','t1','fill:var(--green);font-weight:800'),
+ road('p1','M180 142V196','blue',0,0,0,'',{to:[180,222,'d']}),road('p2','M180 318V372','blue',0,0,0,'',{to:[180,398,'d']}),road('q1','M540 142V372','green',540,262,190,'一年里不动钱',{to:[540,398,'d']}),
+ road('j1','M180 494V566','blue',0,0,0,'',{to:[180,592,'d']}),road('j2','M540 494V566','green',0,0,0,'',{to:[540,592,'d']}),road('s','M360 690V704','amber',0,0,0,'',{to:[360,728,'d']}),
+ bw('m1',180,98,300,92,['今天借 $1，利率 8%'],'blue'),bw('m2',180,270,300,92,['÷ 1.60，换成 £0.625'],'blue'),bw('m3',180,446,300,92,['× 1.12，存成 £0.70'],'blue'),bw('w1',540,98,320,92,['签约买 £0.70','F = $1.5429'],'green'),bw('w2',540,446,320,92,['到期付 $1.08','收到 £0.70'],'green'),
+ bw('j',360,642,560,96,['两边一模一样','手里 £0.70，要付 $1.08']),bw('z',360,756,560,56,['按当天的 S(t+1) 卖掉 £0.70'],'amber'));
+const X=s=>70+(s-1.35)*1500,Y=p=>220-p*1250,dash=(x,y1,y2)=>`<path d="M${x} ${y1}V${y2}" stroke="var(--mut)" stroke-width="4" stroke-dasharray="7 7"/>`;
+const pay=svg(720,424,'每借 $1 的盈亏：0.70 × S(t+1) − 1.08，在 1.5429 时为 0',dash(X(1.4),220,Y(-.1)),dash(X(1.7),220,Y(.11)),`<path d="M${X(1.35)} ${Y(-.135)}L${X(1.542857)} ${Y(0)}" stroke="var(--red)" stroke-width="13"/><path d="M${X(1.542857)} ${Y(0)}L${X(1.76)} ${Y(.152)}" stroke="var(--green)" stroke-width="13"/><path d="M50 220H700" stroke="var(--ink)" stroke-width="5"/>`,...[[1.4,-.1],[1.542857,0],[1.7,.11]].map(([s,p])=>`<circle cx="${X(s)}" cy="${Y(p)}" r="14" fill="var(--bg)" stroke="var(--ink)" stroke-width="6"/>`),tx(X(1.4),202,'1.40','tn'),tx(X(1.4)+30,Y(-.1)+38,'亏 $0.10','tn tl','fill:var(--red)'),tx(X(1.542857)+16,258,'1.5429','tn tl'),tx(X(1.542857)-14,196,'保本','tn','text-anchor:end'),tx(X(1.7),258,'1.70','tn'),tx(X(1.7)-34,Y(.11)-12,'赚 $0.11','tn','text-anchor:end;fill:var(--green)'),tx(50,44,'每借 $1，赚或亏多少','t2 tl'),tx(700,412,'横轴：一年后的汇率 S(t+1)，$/£','t2','text-anchor:end'));
+const who=svg(720,388,'Ms. Sell 把英镑的风险和平均 0.10 美元一起给 Mr. Buy，换到今天锁定的 1.5429',road('r1','M250 74H450','red',350,74,166,'英镑的风险',{to:[478,74,'r']}),road('r2','M250 176H450','green',350,176,166,'平均 $0.10',{to:[478,176,'r']}),road('r3','M470 278H270','ink',370,278,180,'锁定 $1.5429',{to:[242,278,'l']}),bw('s',126,176,228,320,['Ms. Sell','卖 £ forward','怕英镑跌'],'red'),bw('b',594,176,228,320,['Mr. Buy','买 £ forward','愿意接风险'],'green'),tx(360,376,'每 £1，平均来说','t2'));
+const tag=(x,y,w,s,c)=>`<rect x="${x-w/2}" y="${y-28}" width="${w}" height="56" rx="28" fill="var(--${c})"/><text x="${x}" y="${y+10}" style="font-size:28px;font-weight:800;fill:var(--pt)">${s}</text>`;
+const push=svg(720,470,'能分散的风险：买的人把 forward 从 1.5429 推到 1.643，没有补偿。跟市场一起跌的风险：forward 停在 1.5429，差的 0.10 就是补偿',tx(180,34,'能分散的风险','t1','font-weight:800'),tx(540,34,'跟市场一起跌的风险','t1','font-weight:800'),'<path d="M20 116H700" stroke="var(--ink)" stroke-width="5" stroke-dasharray="14 10"/><path d="M360 56V444" stroke="var(--mut)" stroke-width="3"/>',tx(700,98,'平均能卖 1.643','t2','text-anchor:end'),road('u1','M180 300V174','green',0,0,0,'',{to:[180,148,'u']}),tag(180,116,136,'1.643','green'),tag(180,326,150,'1.5429','green'),tx(196,232,'抢着买','t2 tl','font-weight:700'),'<path d="M540 124V290M516 124H564M516 290H564" stroke="var(--red)" stroke-width="7" fill="none"/>',tag(540,326,150,'1.5429','red'),tx(560,216,'差 $0.10','tn tl','fill:var(--red)'),tx(180,398,'大资金不怕，推到没有差价','t2'),tx(180,438,'没有补偿','tn'),tx(540,398,'躲不掉，没人肯出更高','t2'),tx(540,438,'差价就是补偿','tn'));
+
+/* Day 4 */
+const col=(k,x,v,c,t)=>`<g data-k="${k}"><rect x="${x}" y="${430-v*200}" width="104" height="${v*200}" rx="8" fill="var(--${c})"/><text x="${x+52}" y="${430-v*200+42}" style="font-size:34px;font-weight:800;fill:${c==='amber'?'#0b0d12':'var(--pt)'}">${v.toFixed(2)}</text><text x="${x+52}" y="464" class="t2">${t}</text></g>`;
+const gap=(k,x,a,b)=>`<g data-k="${k}"><rect x="${x+2}" y="${430-a*200}" width="100" height="${(a-b)*200-4}" rx="8" fill="none" stroke="var(--ink)" stroke-width="4" stroke-dasharray="9 7"/><text x="${x+52}" y="${430-(a+b)/2*200+9}" style="font-size:27px;font-weight:800">× 0.8</text></g>`;
+const ppp=svg(720,530,'今年 PPP 汇率 1.50，市场 1.20；明年 PPP 1.65，市场 1.32；市场一直是 PPP 的 0.8 倍',tx(26,40,'1 英镑值多少美元','t2 tl','fill:var(--mut)'),'<path d="M26 430H700" stroke="var(--ink)" stroke-width="5"/>',col('p0',50,1.5,'amber','应该'),col('m0',166,1.2,'blue','市场'),gap('g0',166,1.5,1.2),col('p1',446,1.65,'amber','应该'),col('m1',562,1.32,'blue','市场'),gap('g1',562,1.65,1.32),`<g data-k="ar"><path d="M296 300H402" stroke="var(--green)" stroke-width="15"/><path d="M398 272l36 28-36 28z" fill="var(--green)"/><text x="354" y="262" style="font-size:34px;font-weight:800;fill:var(--green)">+10%</text></g>`,`<g data-k="p0">${tx(160,506,'今年 $150 ÷ £100')}</g><g data-k="p1">${tx(556,506,'明年 $181.5 ÷ £110')}</g>`);
+
+/* Day 5 */
+const gk=(k,lab,...a)=>`<g data-k="${k}" role="button" tabindex="0" aria-label="${lab}">${a.join('')}</g>`;
+const ln=(d,c,w=9,x='')=>`<path d="${d}" fill="none" stroke="var(--${c})" stroke-width="${w}" stroke-linejoin="round" ${x}/>`;
+const rc=(x,y,w,h,c,x2='')=>`<rect x="${x}" y="${y.toFixed(1)}" width="${w}" height="${h.toFixed(1)}" rx="${Math.min(8,h/2).toFixed(1)}" fill="var(--${c})" ${x2}/>`;
+const on=(x,y,s,c,z=30)=>`<text x="${x}" y="${y.toFixed(1)}" style="font-size:${z}px;font-weight:800;fill:${c==='amber'?'#0b0d12':'var(--pt)'}">${s}</text>`;
+const links=svg(720,346,'Day 1 的汇率变动接到 A4，Day 3 的 CAPM 接到 A3 和 B1，Day 4 的 PPP 接到 A6',...[['red','Day 1','汇率会变','A4','外国股票多一份汇率风险'],['amber','Day 3','CAPM','A3，B1','该赚多少，多赚了多少'],['green','Day 4','PPP','A6','各国的人该不该买一样的']].map(([c,d,a,e,b],i)=>road('l'+i,`M232 ${58+i*115}H296`,c,0,0,0,'',{to:[326,58+i*115,'r']})+bw('p'+i,122,58+i*115,220,96,[d,a],c)+bw('q'+i,522,58+i*115,384,96,[e,b],'purple')));
+
+/* risk and return: every point is computed, so the lines really touch at M (18%, 14%) and WM (13%, 15.5%) */
+const RX=s=>+(90+s*20.3).toFixed(1),RY=e=>+(572-e*26).toFixed(1);
+const edge=(v,k,e0,b)=>'M'+Array.from({length:31},(_,i)=>{const e=e0+(b-e0)*i/30;return RX(Math.sqrt(v+k*(e-e0)**2))+' '+RY(e)}).join('L');
+const mixC='M'+Array.from({length:21},(_,i)=>{const w=i/20,a=21.5*(1-w),b=27.5*w;return RX(Math.sqrt(a*a+b*b+.4*a*b))+' '+RY(4.5+4*w)}).join('L');
+const dot=(s,e,r=14)=>`<circle cx="${RX(s)}" cy="${RY(e)}" r="${r}" fill="var(--bg)" stroke="var(--ink)" stroke-width="7"/>`;
+const plane=svg(720,624,'横轴是风险，纵轴是预期回报。两只股票混起来往左移；有效边界；从 T-bill 拉出最陡的线碰到 M；加上外国股票，边界往左上移，碰到 WM',
+ `<path d="M90 48V572H700" fill="none" stroke="var(--ink)" stroke-width="5"/>`,tx(106,34,'预期回报 E(r)','t2 tl'),tx(700,612,'风险 σ','t2','text-anchor:end'),tx(90,612,'示意图','t2 tl','fill:var(--mut)'),
+ gk('bt','越往左上越好',ln('M190 178L136 124','ink',9),'<path d="M114 102L153 113L125 141Z" fill="var(--ink)"/>',tx(204,128,'越往左上','t1 tl'),tx(204,164,'越好','t1 tl')),
+ gk('ef','有效边界，只有本国股票',ln(edge(235.636,9.81818,11,18),'blue',12),tx(700,196,'只有本国股票','t1','text-anchor:end;font-weight:800;fill:var(--blue)')),
+ gk('cml','CML，从 T-bill 出发最陡的线',ln(`M${RX(0)} ${RY(3)}L${RX(24)} ${RY(3+24*11/18)}`,'blue',6),tx(318,352,'CML','tn tl','fill:var(--blue)')),
+ gk('wf','加上外国股票以后的有效边界',ln(edge(121.68,3.862857,12,19),'purple',12),tx(466,74,'加上外国股票','t1 tl','font-weight:800;fill:var(--purple)'),ln('M412 236H372','purple',9),'<path d="M344 236l30-19v38z" fill="var(--purple)"/>'),
+ gk('wl','加上外国股票以后，从 T-bill 出发最陡的线',ln(`M${RX(0)} ${RY(3)}L${RX(17.4)} ${RY(3+17.4*12.5/13)}`,'purple',6)),
+ gk('mx','A 和 B 各买一半，混成 P，往左移',ln(`M${RX(21.5)} ${RY(4.5)}L${RX(27.5)} ${RY(8.5)}`,'mut',4,'stroke-dasharray="9 8"'),ln(mixC,'ink',7),ln('M584 403H530','ink',7),'<path d="M500 403l32-17v34z" fill="var(--ink)"/>',dot(19.07,6.5),tx(454,413,'P：各买一半','t1','text-anchor:end')),
+ gk('ab','股票 A 和 B',dot(21.5,4.5),dot(27.5,8.5),tx(RX(21.5),502,'A','tn'),tx(RX(27.5),328,'B','tn')),
+ gk('tb','T-bill，3%，没有风险',dot(0,3),tx(114,536,'T-bill 3%','tn tl')),
+ gk('m','M，市场组合',dot(18,14),tx(478,244,'M','tn tl')),
+ gk('wm','WM，全球市场组合',dot(13,15.5),tx(376,204,'WM','tn tl')));
+
+/* where you stand on the line */
+const LX=s=>80+s*24,LY=e=>+(330-e*17).toFixed(1),spot=(s,e)=>`<circle cx="${LX(s)}" cy="${LY(e)}" r="14" fill="var(--bg)" stroke="var(--ink)" stroke-width="7"/>`;
+const stand=svg(720,380,'从 T-bill 到 M 的直线：两成 T-bill 八成 M 落在 11.8%，σ 14.4%',`<path d="M80 40V330H704" fill="none" stroke="var(--ink)" stroke-width="5"/>`,tx(20,28,'预期回报','t2 tl'),tx(704,366,'风险 σ','t2','text-anchor:end'),ln(`M${LX(0)} ${LY(3)}L${LX(23.5)} ${LY(3+23.5*11/18)}`,'blue',9),spot(0,3),spot(14.4,11.8),spot(18,14),tx(106,312,'T-bill：3%，σ 是 0','t1 tl'),tx(450,170,'2 成 T-bill，8 成 M','t1 tl'),tx(450,206,'11.8%，σ 14.4%','tn tl'),tx(488,76,'M：14%，σ 18%','t1','text-anchor:end'),tx(712,116,'借钱多买 M','t1','text-anchor:end'),tx(80,366,'数字是编的','t2 tl','fill:var(--mut)'));
+
+/* variance of 1, 10 and 100 stocks: 225 market + 900/n own */
+const two=svg(720,440,'买 1 只，方差 1125；10 只，315；100 只，234。跟市场的 225 一直在',...[[1,60],[10,300],[100,540]].map(([n,x])=>{const z=.25,s=225*z,o=900/n*z;return rc(x,350-s,130,s,'blue')+on(x+65,350-s/2+10,'225','blue')+rc(x,350-s-o-3,130,o,'red')+(n===1?on(x+65,350-s-o/2+8,'900','red'):tx(x+65,350-s-o-16,'+ '+900/n,'tn','fill:var(--red)'))+tx(x+65,388,n+' 只','tn')+tx(x+65,424,'共 '+(225+900/n),'t2')}),'<path d="M30 350H700" stroke="var(--ink)" stroke-width="5"/>',tx(236,84,'公司自己的：越买越少','t1 tl','font-weight:800;fill:var(--red)'),tx(236,126,'跟市场走的：买多少都在','t1 tl','font-weight:800;fill:var(--blue)'),tx(236,168,'组合的方差（编的）','t2 tl','fill:var(--mut)'));
+
+/* $ into a UK stock and back */
+const sqfx=svg(720,510,'$200 换成 £100 买英国股票，一年后 £115，按 1.90 换回 $218.5，赚 9.25%',tx(140,30,'今天','t2'),tx(580,30,'一年后','t2'),
+ road('lf','M140 378V220','red',140,296,144,'÷ 2.00',{to:[140,192,'u']}),road('top','M261 130H430','blue',346,130,146,'× 1.15',{to:[459,130,'r']}),road('rt','M580 192V350','red',580,266,144,'× 1.90',{to:[580,378,'d']}),road('cmp','M261 440H459','purple',360,440,150,'+9.25%'),
+ bw('a',140,440,242,124,['付出','$200']),bw('b',140,130,242,124,['买英国股票','£100']),bw('c',580,130,242,124,['股票涨 15%','£115']),bw('d',580,440,242,124,['换回来','$218.5']));
+
+/* Exhibit 13.4, read off the chart */
+const NX=n=>+(80+(n-1)*10.4).toFixed(1),NY=v=>+(362-v*288).toFixed(1),nl=a=>'M'+a.map(([n,v])=>NX(n)+' '+NY(v)).join('L');
+const many=svg(720,440,'只买美国股票，方差停在大约 0.28；加上其他发达国家，降到大约 0.10',tx(24,34,'组合的方差 ÷ 一只美国股票的方差','t2 tl'),`<path d="M80 62V362H704" fill="none" stroke="var(--ink)" stroke-width="5"/>`,tx(52,84,'1','t2'),tx(52,371,'0','t2'),
+ ln(nl([[1,1],[2,.92],[3,.77],[5,.6],[7,.51],[11,.43],[16,.37],[21,.345],[31,.315],[41,.3],[51,.29],[60,.285]]),'blue',12),ln(nl([[1,1],[2,.55],[3,.4],[5,.27],[7,.22],[11,.17],[16,.145],[21,.13],[31,.12],[41,.112],[51,.107],[60,.1]]),'purple',12),
+ tx(694,246,'只买美国，停在约 0.28','t1','text-anchor:end;font-weight:800;fill:var(--blue)'),tx(694,312,'加上其他发达国家，约 0.10','t1','text-anchor:end;font-weight:800;fill:var(--purple)'),...[1,20,40,60].map(n=>tx(NX(n),398,n,'t2')),tx(694,432,'买多少只','t2','text-anchor:end'));
+
+/* real return on one UK stock: 8% + pound - inflation at home */
+const real=svg(720,520,'英国人一直是 6%。美国人：英镑涨 3% 时 6%，跌 5% 时 −2%，涨 10% 时 13%',tx(20,34,'同一只英国股票，扣掉本国通胀赚多少（编的）','t2 tl'),rc(20,58,30,30,'blue'),tx(62,83,'英国人：8% − 2%，一直是 6%','t1 tl'),rc(20,100,30,30,'purple'),tx(62,125,'美国人：8% + 英镑涨跌 − 5%','t1 tl'),
+ ...[[130,3,'英镑 +3%','PPP 成立'],[360,-5,'英镑 −5%','PPP 不成立'],[590,10,'英镑 +10%','PPP 不成立']].map(([x,d,a,b])=>{const z=14.5,v=8+d-5,h=Math.abs(v)*z;return rc(x-92,390-6*z,86,6*z,'blue')+on(x-49,390-6*z+40,'6%','blue')+rc(x+6,v>0?390-h:390,86,h,'purple')+(v>0?on(x+49,390-h+40,v+'%','purple'):tx(x+49,376,'−2%','tn','fill:var(--purple)'))+tx(x,458,a,'tn')+tx(x,496,b,'t2')}),'<path d="M20 390H700" stroke="var(--ink)" stroke-width="5"/>');
+
+/* Microsoft: 4.87 + 1.49 x 7.95 = 16.7, actual 23 */
+const alpha=svg(720,470,'CAPM 说该赚 16.7%，实际 23%，多出的 6.3% 是 alpha',(()=>{const z=15,b=400,f=4.87*z,p=11.85*z,t=f+p,a=23*z;return rc(60,b-f,250,f,'ink')+`<text x="185" y="${b-f/2+10}" style="font-size:28px;font-weight:800;fill:var(--bg)">无风险 4.87%</text>`+rc(60,b-t-3,250,p,'amber')+on(185,b-f-p/2-8,'冒险的补偿','amber',28)+on(185,b-f-p/2+28,'11.85%','amber',28)+rc(410,b-t,250,t,'blue')+on(535,b-t/2+10,'该赚的 16.7%','blue',28)+rc(410,b-a-3,250,a-t,'purple')+on(535,b-t-(a-t)/2+8,'α 6.3%','purple',34)+`<path d="M310 ${b-t-3}H410" stroke="var(--ink)" stroke-width="4" stroke-dasharray="9 7"/><path d="M30 ${b}H690" stroke="var(--ink)" stroke-width="5"/>`+tx(185,444,'CAPM 说该赚 16.7%','tn')+tx(535,444,'实际赚了 23%','tn')})());
+
+/* size: rank, long-short, regression, two readings */
+const pipe=svg(720,846,'按公司大小排成五组，买最小的一组，卖空最大的一组，得到 SMB，再跑 CAPM 回归看 alpha',
+ gk('q','五组公司的平均年回报，最小的约 17%，最大的约 12%',tx(20,34,'公司按大小分 5 组，平均一年赚多少','t2 tl'),...[16.9,13.9,13.8,13.3,12.1].map((v,i)=>rc(24+i*142,250-v*10.5,104,v*10.5,i===0?'green':i===4?'red':'mut',i%4?'opacity=".4"':'')+(i%4?'':on(76+i*142,250-v*10.5+42,i?'12%':'17%',i?'red':'green',34))),'<path d="M10 250H710" stroke="var(--ink)" stroke-width="5"/>',tx(76,288,'最小 S','tn'),tx(644,288,'最大 B','tn')),
+ road('s','M76 302V318','green',0,0,0,'',{to:[76,342,'d']}),road('b','M644 302V318','red',0,0,0,'',{to:[644,342,'d']}),
+ bw('s',136,396,244,104,['拿 $100','买 S'],'green'),bw('b',584,396,244,104,['借来先卖掉','收到 $100'],'red'),
+ road('mny','M462 396H290','ink',0,0,0,'',{to:[262,396,'l']}),`<g data-k="mny">${tx(362,372,'拿这笔钱','t2')}</g>`,
+ road('smb','M100 448V504L122 526H138','green',0,0,0,'',{to:[166,526,'r']}),road('smb','M620 448V504L598 526H582','red',0,0,0,'',{to:[554,526,'l']}),bw('smb',360,526,384,108,['SMB = S 的 − B 的','约 17% − 12% = 5%'],'purple'),
+ road('reg','M360 580V596','ink',0,0,0,'',{to:[360,622,'d']}),bw('reg',360,674,440,104,['跑 CAPM 回归','剩下的 α 明显大于 0'],'blue'),
+ road('r1','M240 726V744','ink',0,0,0,'',{to:[240,768,'d']}),road('r2','M480 726V744','ink',0,0,0,'',{to:[480,768,'d']}),
+ bw('r1',182,806,324,72,['价格错了']),bw('r2',540,806,336,72,['CAPM 漏了一种风险']));
+
+/* book against market */
+const bm=svg(720,404,'公司一：账本 2，市价 10，B/M 0.2。公司二：账本 20，市价 10，B/M 2',...[[180,2,'0.2，growth'],[540,20,'2，value']].map(([x,k,t])=>{const z=12.5;return rc(x-116,320-k*z,104,k*z,'amber')+(k>5?on(x-64,320-k*z+42,'$'+k,'amber',32):tx(x-64,320-k*z-14,'$'+k,'tn'))+rc(x+12,320-10*z,104,10*z,'blue')+on(x+64,320-10*z+42,'$10','blue',32)+tx(x-64,356,'账本','t2')+tx(x+64,356,'市价','t2')+tx(x,396,'B/M = '+t,'tn')}),'<path d="M20 320H700M360 40V396" stroke="var(--ink)" stroke-width="4" fill="none"/>',tx(20,34,'每股值多少（编的）','t2 tl'));
+
+/* Day 6 */
+const F6=['blue','green','purple','red','amber','pink'],N6=['市场','SMB','HML','WML','RMW','CMA'];
+const links6=svg(720,346,'Day 5 的 alpha 接到 A1，Day 4 的 PPP 接到 B3，Day 3 的 carry trade 接到 B3',...[['purple','Day 5','α 解释不了','A1','把漏掉的风险加进模型'],['green','Day 4','PPP','B3','不成立，多一种汇率风险'],['amber','Day 3','Carry trade','B3','平均多赚的，就是 SRP']].map(([c,d,a,e,b],i)=>road('n'+i,`M232 ${58+i*115}H296`,c,0,0,0,'',{to:[326,58+i*115,'r']})+bw('r'+i,122,58+i*115,220,96,[d,a],c)+bw('s'+i,522,58+i*115,384,96,[e,b],'pink')));
+
+/* the map: how open is the market, how many risks, currency on top */
+const cell=(k,x,y,a,b,c)=>gk(k,a+'，'+b,`<rect x="${x-104}" y="${y-52}" width="208" height="104" rx="20" class="bx" style="stroke:var(--${c})"/>`,tx(x,y-6,a,'tn'),tx(x,y+34,b,'t2'));
+const pill=(k,x,y,w,s,c)=>gk(k,s,`<rect x="${x-w/2}" y="${y-27}" width="${w}" height="54" rx="27" fill="var(--${c})"/>`,`<text x="${x}" y="${y+10}" style="font-size:27px;font-weight:800;fill:var(--pt)">${s}</text>`);
+const tri6=(k,x,y,d,c)=>`<path data-k="${k}" d="M${x} ${y}${tip[d]}" fill="var(--${c})"/>`;
+const which=svg(720,742,'两个问题选模型。横着看市场通不通，竖着看有几种风险，最后看汇率',
+ gk('q1','问题一，市场通不通',tx(16,34,'问题一：市场通不通？','t1 tl','font-weight:800'),...[[120,'隔开'],[360,'通一部分'],[600,'完全相通']].map(([x,s])=>tx(x,82,s,'t1')),'<path d="M16 102H676" stroke="var(--ink)" stroke-width="6"/><path d="M704 102l-30-16v32z" fill="var(--ink)"/>'),
+ gk('q2','问题二，有几种风险',tx(16,148,'问题二：只有市场一种风险','t1 tl','font-weight:800'),tx(16,322,'问题二：好几种风险，加因子','t1 tl','font-weight:800')),
+ cell('lc',120,218,'Local CAPM','市场 = 本国','blue'),cell('bh',360,218,'按 w 混合','Bekaert–Harvey','blue'),cell('wc',600,218,'World CAPM','市场 = 全世界','ink'),
+ tri6('bh',468,218,'l','blue'),tri6('lc',226,218,'l','blue'),tri6('gm',600,330,'d','green'),
+ cell('lm',120,392,'地区多因子','或本国多因子','purple'),cell('hy',360,392,'Hybrid 混合','全球 + 本地','purple'),cell('gm',600,392,'全球多因子','因子前面加 G','green'),
+ `<g data-k="ev">${tx(16,486,'看数据，哪个行（B6）','t1 tl','font-weight:800')}</g>`,pill('ev',120,526,208,'发达市场用它','ink'),pill('ev',360,526,212,'新兴市场用它','ink'),pill('ev',600,526,208,'数据说不够','red'),
+ gk('cu','再问一句，汇率有没有风险',`<rect x="16" y="582" width="688" height="148" rx="22" class="bx" style="stroke:var(--amber)"/>`,tx(360,622,'问题三：没锁汇率，PPP 又不成立？','t1','font-weight:800'),tx(360,664,'每种货币多加一项 γ × SRP','tn'),tx(360,706,'加在 World CAPM 上，叫 International CAPM','t2')));
+
+/* which factors sit in which model */
+const lego=svg(720,470,'CAPM 只有市场；三因子加 SMB 和 HML；四因子再加 WML；五因子是三因子加 RMW 和 CMA',tx(16,32,'每个模型里装了什么','t2 tl','fill:var(--mut)'),
+ ...[[0],[0,1,2],[0,1,2,3],[0,1,2,4,5]].map((a,i)=>{const x=16+i*176;return a.map((f,j)=>rc(x,316-j*62,160,57,F6[f])+on(x+80,316-j*62+39,N6[f],F6[f],29)).join('')+tx(x+80,412,['CAPM','三因子','四因子','五因子'][i],'tn')+tx(x+80,448,['只看市场','FF3','Carhart','FF5'][i],'t2')}),'<path d="M10 378H710" stroke="var(--ink)" stroke-width="5"/>');
+
+/* same 15%: 4 + 8 + alpha 3, or 4 + 8 + 1 x 3 */
+const fund=svg(720,440,'同一只基金赚 15%。CAPM 说该赚 12%，剩 3% 是 alpha；三因子说该赚 15%，alpha 是 0',tx(16,32,'同一只基金，实际都赚 15%（编的）','t2 tl','fill:var(--mut)'),(()=>{const z=20,b=364,col=(x,top,c,s)=>rc(x,b-4*z,250,4*z,'ink')+`<text x="${x+125}" y="${b-2*z+10}" style="font-size:28px;font-weight:800;fill:var(--bg)">无风险 4%</text>`+rc(x,b-12*z-3,250,8*z,'blue')+on(x+125,b-8*z+8,'市场 1 × 8%','blue',28)+rc(x,b-15*z-6,250,3*z,c)+on(x+125,b-13.5*z+4,s,c,28);return col(60,0,'pink','α 3%')+col(410,0,'green','SMB 1 × 3%')+`<path d="M30 ${b}H690" stroke="var(--ink)" stroke-width="5"/>`+tx(185,408,'CAPM：α 3%','tn')+tx(535,408,'三因子：α 0','tn')})());
+
+/* a fund that earns 30% */
+const hedge=svg(720,430,'同样赚 30%。结果一全部来自 5 倍的 WML，alpha 是 0；结果二 alpha 是 25%',tx(16,32,'同一只基金，每年赚 30%（讲义）','t2 tl','fill:var(--mut)'),(()=>{const z=9.6,b=344;return rc(60,b-30*z,250,30*z,'red')+on(185,b-15*z-8,'WML','red',30)+on(185,b-15*z+30,'5 × 6%','red',30)+rc(410,b-5*z,250,5*z,'ink')+`<text x="535" y="${b-2.5*z+10}" style="font-size:27px;font-weight:800;fill:var(--bg)">四个因子 5%</text>`+rc(410,b-30*z-3,250,25*z,'pink')+on(535,b-17.5*z+8,'α 25%','pink',34)+`<path d="M30 ${b}H690" stroke="var(--ink)" stroke-width="5"/>`+tx(185,384,'结果一：α 是 0','tn')+tx(185,420,'不投','t2')+tx(535,384,'结果二：α 25%','tn')+tx(535,420,'再查四件事','t2')})());
+
+/* three assumptions as pillars */
+const pillars=svg(720,470,'World CAPM 站在三根柱子上：市场完全相通，PPP 成立，只有市场风险有报酬',bw('t',360,58,680,92,['World CAPM：只看 β，就知道该赚多少']),
+ ...[['blue','①','市场','完全相通','B2','按 w 混合'],['amber','②','PPP 成立','汇率不添风险','B3','加 γ × SRP'],['green','③','只有市场','风险有报酬','B4','加因子']].map(([c,n,a,b,d,e],i)=>{const x=20+i*234;return rc(x,112,212,196,c)+on(x+106,154,n,c,32)+on(x+106,204,a,c,30)+on(x+106,246,b,c,30)+tx(x+106,372,'断了，看 '+d,'t2')+tx(x+106,414,e,'tn')}),'<path d="M10 312H710" stroke="var(--ink)" stroke-width="7"/>',tx(360,458,'①③ 一起断：B5，混合模型','t2'));
+
+/* two ways to hold $1 for a year */
+const srp=svg(720,400,'A 路存美元得 1.06；B 路换成英镑存，平均得 1.0712；差 1.12% 就是 SRP',
+ road('a','M106 142V68H452','ink',282,68,220,'存美元 × 1.06',{to:[482,68,'r']}),road('b','M106 258V332H452','pink',282,332,300,'换英镑 × 1.03 × 1.04',{to:[482,332,'r']}),
+ bw('s',106,200,180,116,['今天','$1']),bw('ea',596,68,220,108,['A 路，确定','$1.06']),bw('eb',596,332,220,108,['B 路，平均','$1.0712'],'pink'),
+ '<path d="M596 126V274" stroke="var(--pink)" stroke-width="7" stroke-dasharray="11 8"/>',tag(596,200,220,'SRP = 1.12%','pink'),tx(342,192,'英镑利率 3%','t2'),tx(342,230,'英镑预计涨 4%','t2'));
+
+/* two studies, three models */
+const mk=(k,x,y,s,c)=>gk(k,s,rc(x-126,y-42,252,84,c),on(x,y+10,s,c,29));
+const proof=svg(720,628,'两篇论文各考了三种模型。全球的都不够；发达市场用地区的就够；加上新兴市场，混合的最好',
+ gk('hf','Fama 和 French，2012 和 2017，发达市场',tx(312,36,'Fama–French','tn'),tx(312,72,'2012，2017','t2'),tx(312,108,'只有发达市场','t2')),
+ gk('hk','Karolyi 和 Wu，2018，加上新兴市场',tx(584,36,'Karolyi–Wu','tn'),tx(584,72,'2018','t2'),tx(584,108,'加上新兴市场','t2')),
+ '<path d="M16 130H704" stroke="var(--ink)" stroke-width="5"/>',
+ ...[['g',190,'全球','模型'],['r',294,'地区','模型'],['x',398,'混合','模型']].map(([k,y,a,b])=>`<g data-k="${k}0">${tx(84,y-6,a,'tn')}${tx(84,y+30,b,'t2')}</g>`),
+ mk('g1',312,190,'解释不了','red'),mk('g2',584,190,'差得多','red'),mk('r1',312,294,'大体可以','green'),mk('r2',584,294,'还可以','ink').replace('fill:var(--pt)','fill:var(--bg)'),mk('x1',312,398,'没多解释什么','ink').replace('fill:var(--pt)','fill:var(--bg)'),mk('x2',584,398,'最好','green'),
+ `<path data-k="c1" d="M312 446V466" stroke="var(--ink)" stroke-width="9"/>`,tri6('c1',312,494,'d','ink'),`<path data-k="c2" d="M584 446V466" stroke="var(--ink)" stroke-width="9"/>`,tri6('c2',584,494,'d','ink'),
+ `<g data-k="c0">${tx(84,560,'结论','tn')}</g>`,bw('c1',312,552,256,108,['发达市场','用地区模型']),bw('c2',584,552,256,108,['有新兴市场','用混合模型']));
+/* Day 7 */
+const links7=svg(720,346,'Day 2 的 CIP 接到 A1，Day 3 的 carry trade 接到 B1，Day 5 和 6 的 alpha 接到 B3',...[['blue','Day 2','CIP','A1','差价一直在，为什么'],['amber','Day 3','Carry trade','B1','平均多赚，为什么'],['pink','Day 6','看 α','B3','多赚的，是不是补偿']].map(([c,d,a,e,b],i)=>road('u'+i,`M232 ${58+i*115}H296`,c,0,0,0,'',{to:[326,58+i*115,'r']})+bw('v'+i,122,58+i*115,220,96,[d,a],c)+bw('w'+i,522,58+i*115,384,96,[e,b],'teal')));
+
+/* CIP arbitrage: four steps inside the bank's balance sheet */
+const four=svg(720,800,'套利四步：借美元，换英镑，存英镑，用 forward 换回美元。外面一圈是银行的资产负债表。下面三个时期，各坏在哪几步',
+ gk('bs','第五样，外面一圈，银行的资产负债表','<rect x="14" y="14" width="692" height="664" rx="30" fill="none" stroke="var(--ink)" stroke-width="6" stroke-dasharray="16 11"/>',tx(360,62,'⑤ 外面一圈：银行的资产负债表','t1','font-weight:800'),tx(360,98,'借了又存，账变大，也要花钱','t2')),
+ road('r2','M170 480V304','teal',170,384,170,'② 换英镑',{to:[170,276,'u']}),road('r3','M284 210H416','teal',350,210,132,'③ 存 5%',{to:[446,210,'r']}),road('r4','M560 276V452','teal',560,362,190,'④ forward',{to:[560,482,'d']}),
+ road('g','M284 550H444','green',364,550,150,'多 $0.98'),
+ bw('r1',170,550,228,132,['① 借 $100','要还 $102']),bw('r2',170,210,228,120,['今天的英镑','£81.6']),bw('r3',560,210,228,120,['一年后的英镑','£85.68']),bw('g',560,550,228,132,['换回美元','$102.98'],'green'),
+ ...[['p1',125,'危机前','②③','blue'],['p2',360,'危机中','①④','red'],['p3',595,'危机后','⑤①','purple']].map(([k,x,a,b,c])=>gk(k,a+'坏在'+b,rc(x-108,700,216,92,c),on(x,736,a,c,27),on(x,774,'坏在 '+b,c,28))));
+
+/* what an FX swap covers and what it does not */
+const swap=svg(720,540,'今天：向英国银行借英镑，给 dealer 英镑，拿美元。一年后：付美元，拿回英镑，还银行。和 dealer 的两笔合起来是 FX swap','<rect x="272" y="8" width="440" height="484" rx="26" fill="none" stroke="var(--teal)" stroke-width="6" stroke-dasharray="14 10"/>',
+ ...[[150,'今天','£0.816','£0.816','拿 $1','S = 0.816'],[380,'一年后','£0.8568','£0.8568','付 $1.02','F = 0.84，今天定好']].map(([y,h,a,b,d,r],i)=>tx(20,y-76,h,'t1 tl','font-weight:800')+tx(500,y-76,r,'t2')+(i?ln(`M288 ${y}H190`,'ink')+`<path d="M160 ${y}${tip.l}" fill="var(--ink)"/>`+ln(`M550 ${y}H476`,'teal')+`<path d="M446 ${y}${tip.l}" fill="var(--teal)"/>`:ln(`M150 ${y}H260`,'ink')+`<path d="M286 ${y}${tip.r}" fill="var(--ink)"/>`+ln(`M446 ${y}H524`,'teal')+`<path d="M550 ${y}${tip.r}" fill="var(--teal)"/>`)+bw('k'+i,86,y,140,92,['英国','银行'],'ink')+bw('y'+i,366,y,150,92,['你'],'teal',1)+bw('d'+i,628,y,146,92,['dealer'],'teal',1)+tx(214,y-32,a,'t2')+tx(498,y-32,b,'t2')+tx(498,y+54,d,'tn','font-size:26px')),
+ tx(20,530,'虚线框里的两笔，才叫 FX swap。借和还英镑，不算','t2 tl'));
+
+/* UIP: one puzzle, two explanations, the same ending */
+const story=svg(720,800,'UIP 说平均赚 0，数据说平均赚。两个解释各打破一个假设，最后都是危机时突然大亏',
+ bw('u',360,62,680,96,['UIP 说：高利率货币会跌，跌掉多的利息','carry trade 平均赚 0']),ln('M360 116V134','ink',9,'data-k="f"'),tri6('f',360,162,'d','ink'),
+ bw('f',360,216,680,96,['数据说：没跌，平均还涨，β 小于 0','平均是赚的，为什么？'],'red'),
+ tx(360,308,'UIP 靠两个假设，各坏一个','t1','font-weight:800'),
+ bw('r1',186,382,332,100,['解释一 · B3','其实大家怕风险'],'green'),bw('m1',534,382,332,100,['解释二 · B4','借的钱有限，进得慢'],'purple'),
+ tri6('r2',186,472,'d','green'),tri6('m2',534,472,'d','purple'),
+ bw('r2',186,528,332,100,['危机时会大亏','平时多赚，是补偿'],'green'),bw('m2',534,528,332,100,['每天有人接着买','货币慢慢涨，成泡沫'],'purple'),
+ ln('M186 584V604','green',9,'data-k="c"'),ln('M534 584V604','purple',9,'data-k="c"'),tri6('c',186,632,'d','green'),tri6('c',534,632,'d','purple'),
+ bw('c',360,692,680,104,['两个都说：平时慢慢赚','危机一来，突然大亏'],'red'),tx(360,784,'不矛盾，可以一起写','t2'));
+
+/* six portfolios */
+const six=svg(720,440,'按利率分六组，平均多赚负 2 到 4。最高减最低等于 6%',tx(16,32,'Ca1 利率最低，Ca6 最高。平均多赚（编的）','t2 tl','fill:var(--mut)'),
+ ...[-2,-1,0,2,3,4].map((v,i)=>{const x=30+i*114,b=262,z=42,c=i===5?'green':i===0?'red':'ink';return (v?rc(x,v>0?b-v*z:b,90,Math.abs(v)*z,c):'')+tx(x+45,v>0?b-v*z-12:v<0?b-v*z+34:b-14,(v<0?'−'+-v:v)+'%','tn')+tx(x+45,418,'Ca'+(i+1),i===0||i===5?'tn':'t2')}),'<path d="M14 262H706" stroke="var(--ink)" stroke-width="5"/>');
+
+/* 6%: what is it paid for? */
+const pay7=svg(720,420,'同样是 6%。用股票因子，剩 5% 是 alpha；用外汇波动因子，alpha 是 0',tx(16,32,'HML_FX 平均赚 6%，谁解释得了（编的）','t2 tl','fill:var(--mut)'),(()=>{const z=44,b=332;return rc(60,b-z,250,z,'ink')+`<text x="185" y="${b-13}" style="font-size:26px;font-weight:800;fill:var(--bg)">股票因子 1%</text>`+rc(60,b-6*z-3,250,5*z,'pink')+on(185,b-3.5*z+8,'α 5%','pink',34)+rc(410,b-6*z-3,250,6*z+3,'teal')+on(535,b-3*z-10,'波动风险','teal',30)+on(535,b-3*z+30,'−2 × −3%','teal',30)+`<path d="M30 ${b}H690" stroke="var(--ink)" stroke-width="5"/>`+tx(185,374,'股票的风险','tn')+tx(185,408,'解释不了','t2')+tx(535,374,'外汇波动','tn')+tx(535,408,'α 是 0，解释得了','t2')})());
+
+/* gradual rise, sudden crash */
+const crash=svg(720,420,'没有摩擦时，英镑马上跳高再慢慢跌。现实是慢慢涨，然后突然崩',tx(16,34,'英国突然加息以后，英镑的价格','t2 tl','fill:var(--mut)'),
+ '<path d="M30 372H700" stroke="var(--ink)" stroke-width="5"/>',ln('M50 318V150L690 296','ink',7,'stroke-dasharray="16 11"'),ln('M50 318L440 92L486 356L540 322L690 330','red',11),
+ tx(66,120,'UIP：跳高，再慢慢跌','t2 tl'),tag(330,304,232,'现实：慢慢涨','red'),tag(600,150,190,'突然崩','red'),tx(700,408,'时间','t2','text-anchor:end'));
+
+/* ---------- content ---------- */
+const over=`<section class="day" id="map" style="--lc:var(--ink);--on:var(--bg)"><header class="top wrap"><h1>汇率复习地图</h1><p class="lead">前四天问一件事：汇率为什么是这个数，以后会变多少。利率能解释它，物价也能解释它，最后绕成一圈。Day 5 换个问题：钱该放哪里，赚到的算不算真本事。Day 6 接着问：用哪个模型来判断。Day 7 回到前几天的公式：现实里对不上，为什么没人赚走。点“走一遍”，一段一段看。</p></header><div class="wrap">
+${fig(map,'前四天连成一圈',[
+['b l t r','先看方块和线','方块是一个百分比。线的意思是：两头的数应该相等。这些百分比怎么算，是 Day 1 的工具。'],
+['b cip l','Day 2：利率差决定 forward','英镑利率高 2%，forward 就便宜约 2%。汇率锁死，没有风险。这是 CIP。'],
+['l uh t b uip','Day 2：再接到预期汇率','UH 说 forward 就是预期的未来汇率。所以不锁汇率，预期也赚一样多。这是中间的直路 UIP。'],
+['b t ct','Day 3：UIP 这一段常常断','按 UIP，英镑该跌 2%。现实里高利率货币常常不跌，借低存高就能赚，叫 carry trade。'],
+['t rp r','Day 4：换一边，用物价解释','英国物价预期多涨 2%，所以英镑预期贬 2%。这是预期 relative PPP。'],
+['r rip b','Day 4：回到利率，绕完一圈','各自扣掉预期通胀，两国的实际利率一样。这是 RIP。']])}
+<section class="st"><h3 class="sh">Day 5 到 Day 7 从哪里接上</h3><div class="two"><div>${pic(links)}</div><div><h4>Day 5 是一串问题</h4>${flow('purple',...[['A1','买一只，还是一堆？'],['A2','买哪一堆？'],['A3','哪种风险有补偿？'],['A4','外国股票赚多少？'],['A5','为什么还要出国？'],['A6','各国的人买一样的吗？'],['B1','多赚的是不是 α？'],['B2，B3','小公司、便宜公司有 α 吗？']].map(([c,q])=>`<b style="color:var(--purple)">${c}</b> ${q}`))}</div></div><div class="two gap"><div>${pic(links6)}</div><div><h4>Day 6 也是一串问题</h4>${flow('pink',...[['A1，A2','CAPM 漏了风险，怎么补？'],['A4，A5','还漏了谁？'],['A3，A6','多赚的是本事吗？'],['B1','搬到全世界，靠什么？'],['B2','市场不通呢？'],['B3','汇率有风险呢？'],['B4，B5','好几种风险呢？'],['B6','数据站哪边？']].map(([c,q])=>`<b style="color:var(--pink)">${c}</b> ${q}`))}</div></div><div class="two gap"><div>${pic(links7)}</div><div><h4>Day 7 问的是：为什么没被赚走</h4>${flow('teal',...[['A1','CIP 差了多少？'],['A2','套利哪一步会坏？'],['A3，A4，A5','危机前，中，后，各坏在哪？'],['B1，B2','没锁汇率，平均还赚？'],['B3','是风险的补偿吗？'],['B4','还是钱进不快？']].map(([c,q])=>`<b style="color:var(--teal)">${c}</b> ${q}`))}</div></div></section>
+<section class="st" style="padding-bottom:10px"><h3 class="sh">圈上的缩写是什么</h3><ol class="a4">
+<li><b>CIP：covered interest rate parity</b>covered 是用 forward 锁住了汇率。锁住以后，存哪国都一样多（Day 2）</li><li><b>UIP：uncovered interest rate parity</b>uncovered 是没锁。按预期的汇率算，存哪国也一样多（Day 2）</li><li><b>UH：unbiasedness hypothesis</b>unbiased 是不偏。forward 平均下来等于未来的汇率（Day 2）</li><li><b>PPP：purchasing power parity</b>购买力平价。换成同一种钱，两国东西一样贵。Relative PPP 讲汇率每年变多少（Day 4）</li><li><b>Fisher relation</b>利率约等于实际利率加预期通胀（Day 4）</li><li><b>RIP：real interest rate parity</b>real 是扣掉通胀以后的。扣掉预期通胀，各国利率一样（Day 4）</li></ol></section>
+<section class="st" style="padding-bottom:10px"><h3 class="sh">公式表上没有，要写进自己的 A4</h3><ol class="a4">
+<li><b>交叉汇率</b>bid × bid，ask × ask（Day 1）</li><li><b>倒数要对调</b>USDGBP 的 bid = 1 ÷ GBPUSD 的 ask（Day 1）</li><li><b>你是客户</b>卖拿 bid，买付 ask；存款拿 bid，借款付 ask（Day 1、2）</li><li><b>算谁的涨跌，谁在分母</b>premium 和高估低估也一样（Day 1、4）</li><li><b>Spread</b>ask − bid；1 pip = 1 basis point = 0.0001（Day 1）</li><li><b>Forward points</b>前小后大加到 spot 上，前大后小减（Day 1）</li><li><b>对冲方向</b>要付外币 buy forward，要收外币 sell forward（Day 1）</li>
+<li><b>从变化率到汇率</b>E[S(t+1)] = S × (1 + E[CH])，STD = S × STD[CH]。CH 是变化率，STD 是标准差（Day 1）</li><li><b>利率先换期限</b>年利率 × 天数 ÷ 360（Day 2）</li><li><b>套利方向</b>左边写借款成本，右边写投资回报，左边小才做（Day 2）</li><li><b>Carry trade 保本点</b>S × (1 + i$) ÷ (1 + i£)，也就是 CIP 的 forward（Day 3）</li>
+<li><b>高估低估百分之几</b>(S − S<sup>PPP</sup>) ÷ S（Day 4）</li><li><b>实际利率</b>(1 + i) ÷ (1 + π) − 1（Day 4）</li><li><b>外国股票换成美元</b>1 + r<sup>$</sup> = (1 + r<sup>£</sup>)(1 + ds)（Day 5）</li><li><b>两种风险</b>var(r<sub>i</sub>) = β<sub>i</sub>² var(r<sub>m</sub>) + var(ε<sub>i</sub>)（Day 5）</li><li><b>CAPM 回归</b>r<sub>j</sub> − r<sub>f</sub> = α + β(r<sub>m</sub> − r<sub>f</sub>) + ε，检验 α = 0（Day 5）</li><li><b>SMB 和 HML 怎么来</b>E(r<sub>S</sub>) − E(r<sub>B</sub>)，E(r<sub>H</sub>) − E(r<sub>L</sub>)（Day 5）</li><li><b>什么时候用哪个模型</b>相通用全球，通一部分用混合，隔开用地区或本国；PPP 不成立加 γ·SRP。公式表只有公式（Day 6）</li><li><b>从公式到回归</b>去掉 E，加 α 和 ε，检验 α = 0（Day 6）</li><li><b>SRP</b>E[S(t+1)] ÷ S × (1 + i£) − (1 + i$)，就是公式表上 exr 的平均（Day 6）</li><li><b>五个策略的全称</b>small minus big，high minus low，winner minus loser，robust minus weak，conservative minus aggressive（Day 6）</li><li><b>CID</b>S(£/$)(1 + i£) ÷ F(£/$) − (1 + i$)，就是公式表第二种，d 是美元，f 是英镑。放反了，正负号会反（Day 7）</li><li><b>套利靠五个假设</b>借得到，没手续费，钱拿得出来，对方会来换，账变大不花钱（Day 7）</li><li><b>三个外汇因子</b>HML_FX = Ca6 − Ca1；GVOL 是汇率波动突然变大；GIL 是突然难卖。公式表只有字母（Day 7）</li><li><b>UIP 回归</b>汇率变化 = α + β × 利率差 + ε，UIP 要 α = 0，β = 1（Day 7）</li></ol></section></div></section>`;
+
+const day1=day(1,'red','var(--pt)','Topic 1（p18 到 p75）',['汇率怎么读，','怎么算，','怎么锁？'],'这一天是八个小工具，不是一条路，所以分开画。A 组管读和算，B 组管以后会变的风险。标题后面的时间，是视频里讲它的位置。',`<div class="rail">
+${st('d1a1','A1','报价','1 单位谁，值多少谁 · 视频 0:55',pic(quote),
+ pt('读作：1 英镑值 1.3545 美元。数字变大，下面的英镑升值','银行代码顺序相反：GBPUSD = 1.3545，前面的 GBP 是分母','倒过来就取倒数：USDGBP = 1 ÷ 1.3545 ≈ 0.738','换金额看单位相消：£100 万 × $1.3545/£ = $1,354,500'))}
+${st('d1a2','A2','交叉汇率','没有直接报价，就借美元过桥 · 视频 2:02',pic(chain),
+ fx(R`\frac{CAD}{EUR}=\frac{USD}{EUR}\times\frac{CAD}{USD}`,'EURCAD = EURUSD × USDCAD，中间的美元约掉')+pt('1.0924 × 1.2985 = 1.4185','89% 的交易有一边是美元，所以美元叫 vehicle currency'))}
+${st('d1a3','A3','三角套利','两个价不一样，绕一圈赚差价 · 视频 2:47',fig(tri,'带 €1000 万绕一圈',[
+ ['e eg g','先比：1 英镑两边各要多少欧元','直接买只要 €1.1555，绕道美元要 €1.1753。直接市场里英镑便宜，也就是欧元贵。',R`1.1555<1.5386\times0.7639=1.1753`],
+ ['e eg g','第一步：哪边贵，就在哪边卖','欧元在直接市场贵，就在这里卖掉欧元，拿到 £865.4 万。'],
+ ['g gd d','第二步：英镑换美元','× 1.5386，拿到约 $1331.5 万。'],
+ ['d de e','第三步：美元换回欧元','× 0.7639，拿到约 €1017.1 万。多了 €17.1 万，没有风险。'],
+ ['eg gd de','大家都这么做','被买的变贵，被卖的变便宜，两边又相等。GBPEUR 涨，GBPUSD 跌，USDEUR 跌。']])+
+ `<div class="two gap"><div>${pt('反过来的题：EURTHB 市场报 51.08，绕道算出来 50.08。欧元还是在直接市场贵，先在那里卖欧元')}${''}</div><div>${no('赚的是三个汇率之间的差，不是利率的差。三笔同时做完，所以没有风险。')}</div></div>`)}
+${st('d1a4','A4','Bid 和 ask','你是客户，永远拿差的那个价 · 视频 3:57',pic(counter),
+ fx(R`\text{USDGBP bid}=\frac{1}{\text{GBPUSD ask}}`,'取倒数，还要对调：dealer 买美元，就是在卖英镑')+pt('Bid 是 dealer 买进的价，ask 是 dealer 卖出的价','交叉汇率：bid × bid，ask × ask','Mock Q1：两个报价先取倒数再相乘，EURJPY = 135.6422 到 135.7931','Spread = ask − bid。1 pip，也叫 1 basis point，是报价的 0.0001。课件：1.30 − 1.2991 = 0.0009 = 9 pips','复习课例题 2：135.7931 − 135.6422 = 0.1509 = 1509 basis points'))}
+${st('d1a5','A5','升值和贬值','算谁的变化，谁就在分母 · 视频 5:05',
+ `<p>USDJPY 从 100 涨到 110。1 美元能换的日元：<b>+10%</b></p>`+bars([['以前',91,'¥100','blue'],['现在',100,'¥110','blue']])+`<p>¥100 能换的美元：<b>−9.09%</b></p>`+bars([['以前',100,'$1.000','red'],['现在',91,'$0.909','red']]),
+ fx(R`\frac{S_{\text{新}}-S_{\text{旧}}}{S_{\text{旧}}}`,'分母那种货币升贬百分之几')+pt('美元在分母：(110 − 100) ÷ 100 = +10%','日元要先倒过来：(1/110 − 1/100) ÷ (1/100) = −9.09%')+no('同一件事，两个数字。不能说日元也贬了 10%。'))}
+${st('d1b1','B1','汇率风险和区间','以后大概落在哪 · 视频 6:04，计算 7:04',
+ pic(bell)+pt('68% 是 ±1 个标准差，95% 是 ±2，99% 是 ±3。课上用 2，不用 1.96','Mock Q3：均值 98，标准差 100 × 2% = 2，汇率 94 到 102。¥9,800 换成 $96.08 到 $104.26','正态只是近似。真实的分布是 fat tails：极端变化比正态多。USDMXN 还偏向一边（skewed to the right）：比索常常突然大贬'),
+ fx(R`\begin{aligned}&E[S(t{+}90)]=S(t)\times(1+E[CH])\\&\quad=1.50\times1.02=1.53\end{aligned}`,'均值。CH 是 90 天的变化率，平均 +2%')+fx(R`\begin{aligned}&STD[S(t{+}90)]=S(t)\times STD[CH]\\&\quad=1.50\times4\%=0.06\end{aligned}`,'标准差，单位 $/£。CH 的标准差是 4%')+ask('为什么一个是百分号，一个是 0.06？','4% 是变化率的标准差。乘上今天的汇率 1.50，就变成汇率的标准差 0.06，单位 $/£。')+ask('取标准差这一步是咋做的？','S(t+90) = 1.50 × (1 + CH)。加 1 只是整体平移，散开的程度不变；乘 1.50，标准差也乘 1.50。')+no('乘的是今天的 1.50，不是预期的 1.53。'))}
+${st('d1b2','B2','Forward','今天就把价格定死 · 视频 8:19',pic(lock),
+ pt('今天签，价格今天定，到期才交钱','将来要付英镑（进口商）：怕英镑升值，损失没有上限，所以 buy £ forward','将来会收到英镑（出口商）：怕英镑贬值，所以 sell £ forward','Forward points 75/90：加在 spot 的最后几位上，1 point 是报价的最后一位。前小后大就加，前大后小就减。Spot 1.0435/45，forward = 1.0510 到 1.0535','Forward 的 bid–ask 比 spot 宽，期限越长越宽，因为对方可能违约（counterparty default risk）','FX swap（FX 是 foreign exchange，外汇）：一笔 spot，加一笔方向相反的 forward。占交易 42%，单独的 forward 占 19%'))}
+${st('d1b3','B3','Premium 和 discount','forward 比今天贵还是便宜 · 视频 9:25',
+ fx(R`100\times\frac{360}{N}\times\frac{F-S}{S}`,'分母那种货币，年化百分之几')+fx(R`100\times\frac{360}{90}\times\frac{118.25-120}{120}=-5.83\%`,'美元：USDJPY 今天 120，90 天 forward 118.25'),
+ flow('red','F 比 S 低','在 forward 市场更便宜','叫 discount')+pt('问日元，先倒过来再算：+5.92%，是 premium','Mock Q2：从 101 到 100，日元 premium 4%')+no('两种货币的数字不一样，和升贬值是同一个道理。'))}
+${st('d1x','做题','先看题目给了什么','',tb(['题目给','用','留意'],['两个 bid–ask，问第三个','A4','先倒数对调，再相乘'],['问 bid–ask spread','A4','ask − bid，再 × 10,000 变成 basis points'],['三个汇率，问能不能套利','A3','哪边贵，在哪边卖'],['汇率从 a 到 b，问谁涨跌多少','A5','问谁，谁在分母'],['预期变化和标准差，问 95% 区间','B1','最后换成钱：除以大的汇率，得到小的金额'],['spot 和 forward，问 premium','B3','别忘了年化'],['spot 和 forward points','B2','前小后大加，前大后小减'],['进口商或出口商，问怎么对冲','B2','要付外币就 buy forward，要收外币就 sell forward']))}
+</div>`);
+
+const day2=day(2,'blue','var(--pt)','Topic 2.1，Topic 2.2（p1 到 p23）',['存本国货币，','还是换成外币去存？'],'两条路从同一点出发，终点应该一样多。差别只在最后一段：换回来的价格，是今天就锁死，还是到时候再说。S = $1.60/£，i$ = 8%，i£ = 12%。公式里 d 是 $，f 是 £。',`${fig(sq,'一张图：两条路',[
+ ['a top d','第一条路：直接存英镑','£1 存一年，利率 12%，变成 £1.12。'],
+ ['a lf b bt c','第二条路：绕道美元','£1 换成 $1.60，存一年，利率 8%，变成 $1.728。最后还要换回英镑。'],
+ ['c cip d','CIP：今天就签 forward','Covered interest rate parity。两条路都没有风险，终点必须一样多。所以 F 只能是 1.728 ÷ 1.12 = 1.5429。',R`1+i_f=\frac{S(1+i_d)}{F}`],
+ ['c uip d','UIP：到时候再换','Uncovered interest rate parity。一年后的汇率今天不知道，只能用预期。投资者只看平均，两条路预期就一样多。',R`1+i_f=\frac{S(1+i_d)}{E_t[S(t{+}1)]}`],
+ ['cip uip','UH：两个公式只差分母','Unbiasedness hypothesis。CIP 和 UIP 都成立，分母就相等。',R`F=E_t[S(t{+}1)]`]])}
+<div class="rail">
+${st('d2a1','A1','CIP','Covered interest rate parity：锁死汇率，没有风险 · 视频 0:48',
+ fx(R`1+i_f=\frac{S(1+i_d)}{F}`,'写法一：比较两条路')+fx(R`\begin{aligned}\frac{F-S}{S}&=\frac{i_d-i_f}{1+i_f}\\[4pt]&=\frac{8\%-12\%}{1.12}=-3.57\%\end{aligned}`,'写法二：同一个公式移了项，看 forward 贵还是便宜'),
+ flow('blue','英镑利率高','forward 打折','多拿的利息，换回来时还掉')+pt('假设：存款不违约，forward 对方不违约，没有交易成本','Mock Q4：180 天先换成 2.5%，算出 3.96%，再乘 2 得 7.93%'))}
+${st('d2a2','A2','套利','两条路不一样长，就有免费的钱 · 视频 4:20',
+ `<p>假如市场报的 F 是 1.53，不是 1.5429：</p>`+fx(R`1.12<\frac{1.60\times1.08}{1.53}=1.1294`,'左边借英镑的成本，右边绕道美元的回报')+flow('blue','借 £1','卖成 $1.60','存成 $1.728','按 1.53 换回 £1.1294','还 £1.12','赚 £0.0094'),
+ pt('左边永远写借款成本，右边永远写投资回报，左边小才做','方向会反过来：英镑利率变成 13%，就借美元，投英镑','大家都做，价格会推回去：英镑利率涨，spot 跌，美元利率跌，forward 涨','借哪种货币，利润就是哪种货币')+ask('为什么是 sell forward，不是 buy forward？','一年后你手里是美元，所以 sell $ forward。卖美元就是买英镑，也可以叫 buy £ forward，是同一张合约。'))}
+${st('d2a3','A3','利率报价','先换成这段时间的利率 · 视频 7:33',
+ fx(R`i=\frac{\text{报价}}{100}\times\frac{\text{天数}}{360}`,'表上都是年化的百分数'),
+ pt('三个月英镑存款报 0.52：0.52 ÷ 100 ÷ 4 = 0.0013，存 £1 拿回 £1.0013','存款利率是 bid，贷款利率是 ask','题目问年化，最后乘回去'))}
+${st('d2a4','A4','带 bid 和 ask 的套利','每一步都拿差的价 · 视频 8:39，每年都考',fig(sqba,'借美元，投英镑',[
+ ['b','借 $1，付 ask','美元贷款 3.625%，一年后还 $1.03625。'],
+ ['b lf a','买英镑，付 spot ask','÷ 1.1642，拿到 £0.8590。'],
+ ['a top d','存英镑，拿 bid','存款 2%，变成 £0.8761。'],
+ ['d rt c','卖英镑 forward，拿 forward bid','× 1.2500，拿到 $1.0952。'],
+ ['c cmp b','比一比','1.0952 比 1.03625 多，每借 $1 赚 $0.0589。CIP 不成立。',R`1+i_d^{Ask}\ge\frac{F^{Bid}(1+i_f^{Bid})}{S^{Ask}}`]])+
+ `<div class="two gap"><div>${fx(R`1+i_f^{Ask}\ge\frac{S^{Bid}(1+i_d^{Bid})}{F^{Ask}}`,'另一个方向，借英镑投美元：1.02125 比 0.9493 大，会亏，不做')}${pt('写成 ≥ 是 CIP 成立；有一条变成 <，就能套利')}</div><div>${pt('左边借钱用 ask；右边只有除号下面用 ask，其余用 bid','两个方向都要算，一边亏不代表另一边也亏','Mock Q5 问哪句是错的，选 B。每借 $1 赚 $0.048186')}</div></div>`)}
+${st('d2b1','B1','UIP','Uncovered interest rate parity：不锁，靠预期 · 视频 11:47',
+ fx(R`1+i_f=\frac{S(1+i_d)}{E_t[S(t{+}1)]}`,'和 CIP 只差一个地方：F 换成预期汇率')+fx(R`\frac{E_t[S(t{+}1)]-S}{S}=\frac{i_d-i_f}{1+i_f}`,'预期升贬百分之几')+'',
+ flow('red','高利率货币','预期贬值','正好吃掉多拿的利息')+pt('假设投资者 risk-neutral：只看平均，不怕风险','欧元 3.52%，日元 0.59%：¥146.03 预期跌到 ¥141.90，欧元预期贬 2.83%')+no('是预期贬值，不是一定贬值。'))}
+${st('d2b2','B2','UH','Unbiasedness hypothesis：forward 就是预期的未来汇率 · 视频 14:11',
+ fx(R`F=E_t[S(t{+}1)]`,'两边都是 1 英镑值多少美元')+pt('不是每次都猜准，是平均下来不偏高也不偏低','CIP、UIP、UH，任意两个成立，第三个就成立'),
+ ask('为什么 CIP 加上 UH 就是 UIP？','CIP 的分母是 F。UH 说 F 等于 E[S(t+1)]。把分母换掉，写出来就是 UIP。')+pt('Mock Q6：90 天，£ 7%，$ 5%，S = 1.60。CIP 和 UIP 都成立，E[S] = 1.60 × 1.0125 ÷ 1.0175 = 1.5921'))}
+${st('d2b3','B3','CIP 和 UIP 比一比','视频 15:19',tb(['','CIP','UIP'],['最后一段','今天签 forward','到时候按市场换'],['风险','没有','有'],['靠什么成立','套利','投资者 risk-neutral'],['不成立时','Arbitrage，稳赚','Speculation，可能亏'],['高利率货币','Forward discount','预期贬值']),
+ '')}
+${st('d2x','做题','先看题目给了什么','',tb(['题目给','用','留意'],['两个利率、S，问 F 或另一个利率','A1 写法一','先换期限'],['问 forward premium 或 discount','A1 写法二','看正负号'],['两个利率、S、F，问能不能套利','A2','左小才做，利润按借的货币算'],['全是 bid–ask','A4','两个方向都算'],['CIP 和 UIP 都成立，问预期汇率','B2','S × (1 + i<sub>d</sub>) ÷ (1 + i<sub>f</sub>)']))}
+</div>`);
+
+const day3=day(3,'amber','#0b0d12','Topic 2.2（p24 到 p50），Topic 2.3',['UIP 说白赚不到，','为什么现实里能赚？'],'A 组是上集：同一笔交易的两种做法。B 组是下集：赚的钱从哪来。视频里借 $1,000，买 £700，这里都除以 1,000，写成 $1 和 £0.70。数字还是 S = $1.60/£，i$ = 8%，i£ = 12%，所以 CIP 的 forward 是 1.5429。',`${fig(merge,'两种方法，停在同一点',[
+ ['m1 p1 m2 p2 m3','方法一：借低息，存高息','借 $1，换成 £0.625，存一年变成 £0.70。一年后要还 $1.08。全程没有 forward。'],
+ ['w1 q1 w2','方法二：只签 forward','今天约好，一年后按 1.5429 买 £0.70，到期付 $1.08。不借也不存。'],
+ ['m3 j1 w2 j2 j','为什么是同一笔交易','一年后两边一模一样：手里 £0.70，要付 $1.08。前提是 CIP 成立，forward 才正好是 1.5429。'],
+ ['j s z','最后都要按当天汇率卖英镑','所以两种方法都有汇率风险。',R`0.70\times S(t{+}1)-1.08`]])}
+<div class="rail">
+${st('d3a1','A1','两种方法，各走一遍','方法一上集 2:31，方法二上集 5:20，比一比 7:46',lanes([
+ ['怎么做','<p>借 K 美元，换成英镑，存一年，按 S(t+1) 换回，还钱</p>','<p>签约买 Q 英镑 forward，到期付 Q × F 美元，拿到英镑按 S(t+1) 卖掉</p>'],
+ ['利润，$',fx(R`K\left[\frac{(1+i_\pounds)S(t{+}1)}{S(t)}-(1+i_\$)\right]`),fx(R`Q\,[S(t{+}1)-F]`)],
+ ['本金，$',fx(R`K`),fx(R`Q\times S(t)`,'今天不用付，只是算百分比的分母')],
+ ['回报率 = 利润 ÷ 本金',fx(R`exr=\frac{(1+i_\pounds)S(t{+}1)}{S(t)}-(1+i_\$)`,'exr：excess return，每借 $1 赚多少'),fx(R`fmr=\frac{S(t{+}1)-F}{S(t)}`,'fmr：forward market return，每 $1 本金赚多少')]])+
+ `<div class="two gap"><div>${ask('万一它不是 one dollar 呢？','那就写 K。算回报率时要除以 K，K 就消掉了，所以公式里看不见。')}${''}</div><div>${ask('不是说算出来应该一样吗，怎么差 1.12 倍？','钱一样多，除的数不同。都是 £0.70：方法一除以借的 $1，方法二除以 0.70 × 1.60 = $1.12。')}${fx(R`exr=(1+i_\pounds)\times fmr`,'1.70 时：1.12 × 9.82% = 11%')}</div></div>`)}
+${st('d3a2','A2','什么时候赚','保本点就是 CIP 的 forward · 上集 3:56，7:06',pic(pay),
+ fx(R`\frac{S(t{+}1)-S}{S}>\frac{i_\$-i_\pounds}{1+i_\pounds}=-3.57\%`,'英镑只要跌得没这么多，就赚')+pt('UIP 成立，平均利润是 0。平均能赚，就说明 UIP 不成立','2000 到 2008：借日元投新西兰元，利差 5% 到 7%，汇率还涨','2008 危机：汇率从 90 多跌到 50 以下，几年的利差一下亏光','Reverse carry trade（卖 £ forward 的那一边）：平时亏，危机时赚')+'')}
+${st('d3b1','B1','Risk premium','谁付钱给谁 · 下集 0:41',
+ pic(who),
+ fx(R`\begin{aligned}&E_t[S(t{+}1)]-F\\&\quad=1.643-1.5429=\$0.10\end{aligned}`,'每 £1 的 risk premium：Ms. Sell 付，Mr. Buy 收')+pt('Ms. Sell 一年后会收到英镑。她宁愿平均少拿一点，换个安心，像买保险','Mr. Buy 按 1.5429 买，平均按 1.643 卖','1.643 是预期汇率，怎么来的见 B3')+no('这是平均。某一年英镑大跌，Mr. Buy 照样亏。'))}
+${st('d3b2','B2','CAPM','Capital asset pricing model：哪种风险才有补偿 · 下集 2:00，3:18',
+ pic(push)+pt('能分散 = idiosyncratic risk，跟市场一起跌 = systematic risk')+'',
+ fx(R`E[r_i]-r_f=\beta_i\,(E[r_m]-r_f)`,'补偿 = 跟着市场动的程度 × 市场的补偿')+pt('β 是 2：市场跌 1%，它跌 2%','β 是 0：和市场无关，没有补偿','β 是负的：市场跌它反而涨，像保险，愿意倒贴')+'')}
+${st('d3b3','B3','两种方法套进 CAPM','接着 A1 往下走 · 下集 4:46，6:10',`<p style="margin-bottom:14px">已知方法一的 β<sub>$carry</sub> = 1，市场溢价 MRP（market risk premium）= 7%：</p>`+lanes([
+ ['套 CAPM',fx(R`E[exr]=\beta_{\$carry}\times MRP=7\%`),fx(R`E[fmr]=\beta_F\times MRP=6.25\%`)+fx(R`\beta_F=\frac{\beta_{\$carry}}{1+i_\pounds}=\frac{1}{1.12}=0.893`,'方法二的 β：fmr = exr ÷ 1.12，所以 β 也除以 1.12')],
+ ['× 本金，变回美元',fx(R`K\times7\%`,'每借 $1，平均赚 $0.07'),fx(R`Q\times1.60\times6.25\%`,'每买 £1，平均赚 $0.10')]])+
+ `<div class="two gap"><div>${ask('为什么变回美元要乘 1.60？','利润 = 回报率 × 本金。方法二每买 £1，本金是 $1.60。方法一的本金是 $1，所以看不出来乘过。')}</div><div>${pt('反推预期汇率：F + 0.10 = 1.643')}${no('题目给 β<sub>F</sub> 就直接用；给 β<sub>$carry</sub>，方法二要先除以 1 + i£。')}</div></div>`)}
+${st('d3b4','B4','CAPM 解释得了吗','解释不了 · 下集 8:11',
+ bars([['实际',100,'平均利润大于 0','green'],['CAPM',4,'β ≈ 0，所以约等于 0','red']])+`<p>CAPM 说，平均利润 = β × 市场溢价。真实数据里 carry trade 的 β 接近 0，两边对不上。</p>`,
+ `<h4>判断题怎么写：carry profits are not a risk premium</h4>`+flow('ink','定义这个策略','写 CAPM：β 大于 0，利润就是补偿','补上：数据里 β 接近 0，CAPM 不够')+pt('不等于没有风险，只是股市的 β 抓不到。更好的模型在 Topic 6'))}
+${st('d3x','做题','先看题目给了什么 · 上集 10:10，下集 8:46','',tb(['题目给','用','算出来'],['两国利率，问怎么做 carry trade','A1','借低息，投高息，不签 forward 对冲'],['F 和预期汇率，问平均利润','方法二','Q × (E[S] − F)。2023 Q2b：每 £1 赚 $0.17，每 $1 赚 $0.119'],['预期汇率和标准差，问利润区间','先 Day 1 的 B1，再减 F','£10,000，F = 1.50，汇率 1.604 到 1.736，利润 $1,040 到 $2,360'],['β<sub>F</sub> 和市场溢价，问平均利润','B3 方法二','£100 万 × 1.55 × 1.5 × 7% = $162,750。没给 F 也能算'],['“有 discount 的货币预期会升值”','CIP 加 UIP','写明 UIP 成立：错。没写明：uncertain']))}
+</div>`);
+
+const day4=day(4,'green','var(--pt)','Topic 3.1 和 3.2',['汇率应该是多少，','应该变多少？'],'A 组用物价回答，B 组接回利率。S 都是 $/£，公式里 d 是 $，f 是 £。数字是编的，只为好算。时间对应 Day 4 的 v2 版视频。',`${fig(ppp,'前半一张图：物价和汇率',[
+['p0','Absolute PPP：应该是多少','Purchasing power parity：换算后，两国东西一样贵。一篮美国 $150，英国 £100，所以 1 英镑应该值 $1.50。',R`S^{PPP}=\frac{P(\$)}{P(\pounds)}=\frac{150}{100}=1.50`],
+['p0 m0 g0','Real exchange rate：差多远','市场只给 $1.20，是应该的 0.8 倍。英国东西只要美国的八成。',R`RS=\frac{S}{S^{PPP}}=\frac{1.20}{1.50}=0.8`],
+['p0 p1','物价涨了','美国通胀 21%，英国 10%。应该的汇率变成 1.65。'],
+['m0 g0 ar m1 g1','Relative PPP：应该变多少','差距可以有，但一直是 0.8 倍。所以市场也涨 10%，到 1.32。',R`\frac{0.21-0.10}{1+0.10}=10\%`]])}
+<div class="rail">
+${st('d4a1','A1','物价和购买力','一笔钱能买几篮 · 视频 1:04',
+ fx(R`1+\pi(t{+}1)=\frac{P(t{+}1)}{P(t)}`,'通胀 π：物价一年涨了百分之几')+fx(R`\text{购买力}=\frac{\text{钱}}{P}`,'P：一篮东西多少钱')+pt('CPI（consumer price index）只是指数，基准年 = 100，没有货币单位，不能比哪国更贵'),
+ `<p>同样 $600，S = 1.20：</p>`+baskets('美国：600 ÷ 150',4,'4 篮')+baskets('英国：600 ÷ 1.20 ÷ 100',5,'5 篮'))}
+${st('d4a2','A2','Absolute PPP','Purchasing power parity：汇率应该是多少 · 视频 2:41',
+ fx(R`S^{PPP}(\$/\pounds)=\frac{P(\$)}{P(\pounds)}`,'同一笔钱，在哪国都买一样多')+fx(R`\frac{S-S^{PPP}}{S}=\frac{1.20-1.50}{1.20}=-25\%`,'高估低估：英镑低估 25%')+'',
+ pt('理论上能赚：$600 换 £500，英国买 5 篮，美国卖 $750，赚 25%','现实很难：关税、运费、理发运不了、市场分割','所以长期有用，短期不准','Currency value strategy：买低估的货币，赌它回来，有风险','比两份 offer：纽约 $120,000，伦敦 £60,000，生活费 $60,000 和 £60,000。S<sup>PPP</sup> = $1/£，市场 $2/£，英镑高估，去纽约','MacPPP：拿 Big Mac 当那一篮。$4.79 ÷ £2.89 = $1.66/£，市场 $1.51/£，英镑低估 9.93%','Mock Q7：CADEUR 应该是 11,000 ÷ 16,000 = 0.6875，加元高估')+no('问谁，谁在分母。问美元就把两个汇率都倒过来：美元高估 20%，不是 25%。'))}
+${st('d4a3','A3','Relative PPP','汇率应该变多少 · 视频 9:17',
+ fx(R`\frac{S(t{+}1)-S(t)}{S(t)}=\frac{\pi_\$-\pi_\pounds}{1+\pi_\pounds}`,'英镑涨跌百分之几')+'',
+ pt('允许有差距，只要差距的比例每年不变','通胀高的货币贬值','Absolute 每年成立，relative 一定成立；反过来不行','Mock Q8：日本 5%，德国 3%，问欧元。0.02 ÷ 1.03 = 1.94%')+no('下面除的是分母货币那国的通胀，别忘了除。'))}
+${st('d4a4','A4','Real exchange rate','谁的东西更便宜 · 视频 12:09',
+ fx(R`RS(\$/\pounds)=\frac{S\times P(\pounds)}{P(\$)}=\frac{S}{S^{PPP}}`,'RS：real exchange rate，英国一篮的价格是美国一篮的几倍')+fx(R`\frac{S(t{+}1)}{S(t)}\times\frac{1+\pi_\pounds}{1+\pi_\$}-1`,'实际升值或贬值百分之几'),
+ `<p>都换成美元再比：</p>`+bars([['英国一篮',80,'£100 × 1.20 = $120','blue'],['美国一篮',100,'$150','red']])+pt('Absolute PPP 成立：RS = 1','Relative PPP 成立：RS 每年不变','看出口竞争力，用 real，不看 nominal','英镑 real appreciation 有三个来源：S 升，英国物价升，美国物价降。每次另外两样不变','2023 Q3c：1.30/1.40 × 1.07/1.05 − 1 = −5.37%'))}
+${st('d4b1','B1','Real rate 和 Fisher','扣掉通胀，真正赚多少 · 视频 14:43',
+ fx(R`r=\frac{1+i}{1+\pi}-1\approx i-\pi`,'实际利率：东西多了百分之几')+fx(R`i\approx E[r]+E[\pi]`,'Fisher：名义利率 = 预期实际利率 + 预期通胀'),
+ `<p>存 £100，i = 5%，π = 3%：</p>`+bars([['钱',100,'+5%','blue'],['物价',60,'+3%','red'],['东西',39,'+1.94%','green']])+pt('Ex-post：用真实通胀，一年后才知道','Ex-ante：用预期通胀，今天就能算')+`<p>Fisher 预测斜率是 1。16 国数据是 1.641，利率涨得比通胀多。</p>`)}
+${st('d4b2','B2','平价总图和 RIP','Real interest rate parity：为什么各国实际利率一样 · 视频 16:18',
+ fig(ring,'后半一张图：绕一圈',[
+ ['b','起点：利率差','英镑利率高 2%。多拿的 2%，能白赚吗？顺着线走，每条线的两头都应该相等。'],
+ ['b cip l','CIP：签 forward 锁住','Covered interest rate parity。没有风险就不能白赚。1 英镑的 forward 要便宜约 2%，把利息抵掉。',R`\frac{F-S}{S}=\frac{i_\$-i_\pounds}{1+i_\pounds}`],
+ ['l uh t','UH：forward = 预期汇率','Unbiasedness hypothesis。合同价不偏高也不偏低，所以英镑预期贬约 2%。',R`F=E[S(t{+}1)]`],
+ ['b uip t','UIP：中间的直路','Uncovered interest rate parity。不签 forward，预期也赚一样多。CIP 加 UH，就是这条。',R`\frac{E[S(t{+}1)]-S}{S}=\frac{i_\$-i_\pounds}{1+i_\pounds}`],
+ ['t rp r','预期 RPPP：接到通胀','预期的 relative purchasing power parity。英国物价预期多涨 2%，英镑能买的变少，所以也该少值约 2%。',R`\frac{E[S(t{+}1)]-S}{S}\approx E[\pi_\$]-E[\pi_\pounds]`],
+ ['r rip b','回到起点：Fisher + RIP','绕完一圈，利率差等于预期通胀差。利率扣掉预期通胀，约等于实际利率（Fisher）。两国都剩 2%，这就是 RIP。',R`3\%-1\%=5\%-3\%=2\%`]])+
+ `<div class="two gap"><div>${''}${pt('RIP 的三个条件：CIP、UIP、预期 relative PPP')}</div><div>${ask('expected、relative、absolute PPP 有啥区别？','Absolute 问汇率应该是多少，用物价。Relative 问应该变多少，用已经发生的通胀。预期的那种还是 relative，只是换成预期通胀，今天就能算。')}${no('Discount 是 forward 比今天低（CIP）。Depreciate 是预期的未来汇率比今天低（UIP）。')}</div></div>`)}
+${st('d4x','做题','先看题目给了什么','',tb(['题目给','用','答案是'],['两国物价','A2 Absolute PPP','汇率应该是多少，高估还是低估'],['两份工资和两地生活费','A2 Absolute PPP','S<sup>PPP</sup> = 生活费之比，再和市场汇率比'],['两国通胀，问升贬','A3 Relative PPP','变百分之几'],['两个汇率加两国通胀','A4 Real exchange rate','实际升贬百分之几'],['写明 parity 成立','B2 总图','高利率货币：预期通胀高，forward 折价，预期贬值，实际利率一样']))}
+</div>`);
+
+const day5=day(5,'purple','var(--pt)','Topic 4，Topic 5（p1 到 p21）',['钱该放哪里？','赚到的算不算真本事？'],'A 组是上集：买什么，要不要买到国外去。B 组是下集：多赚的钱是冒险的补偿，还是 alpha。这一天考论述题，不考计算，数字只是帮你记。Topic 4 没有单独的大题，用上它能加分。',`${fig(plane,'前半一张图：风险和回报',[
+ ['ab bt','先看坐标','每个点是一种买法。横轴 σ（标准差）是风险，纵轴 E(r) 是平均赚多少。左上最好。'],
+ ['ab mx','A1：两只各买一半','回报取平均，风险更小。虚线是完全同步的样子；现实里不会每次一起跌，所以 P 在虚线左边。'],
+ ['ab ef mx','A2：最好的那条边','所有混法都试一遍，最左上的边（蓝色粗线）叫 efficient frontier（有效边界）。'],
+ ['ef cml tb m','A2：加上 T-bill','T-bill（短期国债）没有风险。从它拉线，越陡越好：同样的风险，赚得更多。最陡的碰到 M，market portfolio（市场组合）。线叫 CML，capital market line。'],
+ ['ef wf','A5：加上外国股票','各国不那么同步，混起来更稳，整条边往左上移。'],
+ ['wf wl tb wm','A6：再拉一次最陡的线','碰到的点叫 WM，world market portfolio（全球市场组合）。PPP 成立，人人都买它；不成立，本国多放一点。']])}
+<div class="rail">
+${st('d5a1','A1','分散','混起来，风险比平均小 · 上集 0:30',
+ `<p>A 和 B 都是 E(r) 13%，σ 20%（讲义的例子），各买一半。E(r) 还是 13%，σ 变成：</p>`+bars([['ρ = +1',100,'20%','red'],['ρ = 0',70.7,'14.1%','amber'],['ρ = −1',1,'0%','green']])+pt('ρ：correlation（相关系数），两只同不同步，从 −1 到 +1','只要 ρ 小于 1，就能降风险'),
+ fx(R`\begin{aligned}\sigma_P^2&=w_A^2\sigma_A^2+w_B^2\sigma_B^2\\&\quad+2w_Aw_B\,\rho\,\sigma_A\sigma_B\end{aligned}`,'组合的 variance（方差）。w：各占几成。这个例子是 100 + 100 + 200ρ，100 是 0.5² × 20²。开根号就是 σ')+pt('Dominance（占优）：回报一样，选 σ 小的；σ 一样，选回报高的')+no('回报能按比例平均，σ 不能。先算方差，再开根号。'))}
+${st('d5a2','A2','挑一个组合','T-bill 加市场组合 · 上集 2:40',
+ pic(stand)+no('M 不是风险最小的点，是从 T-bill 看过去最陡的点。'),
+ fx(R`\begin{aligned}E(r_P)&=w\,r_f+(1-w)\,E(r_M)\\\sigma_P&=(1-w)\,\sigma_M\end{aligned}`,'w：放进 T-bill 的比例。r<sub>f</sub>：T-bill 的回报，它不晃，所以 σ 只来自 M')+pt('Separation theorem（分离定理）：M 里面放什么，人人一样。怕不怕风险，只决定放几成','M 为什么是整个市场：每只股票总要有人拿着，人人拿的又一样，加起来就是全部，按市值占比','现实里用指数代替 M：美国 S&P 500，全球 MSCI World','Markowitz 画出边界，Tobin 加上 T-bill'))}
+${st('d5a3','A3','两种风险','只有躲不掉的才有补偿 · 上集 5:00',
+ pic(two)+'',
+ fx(R`r_i=\alpha_i+\beta_i\,r_m+\varepsilon_i`,'Sharpe 的 market model：固定的 + 跟市场的 + 公司自己的')+fx(R`\mathrm{var}(r_i)=\beta_i^2\,\mathrm{var}(r_m)+\mathrm{var}(\varepsilon_i)`,'var：variance（方差）。前一份 systematic risk，后一份 idiosyncratic risk')+pt('公司自己的风险为什么没有补偿：一年后值 $110（编的）。怕工厂着火的人只出 $95；买了一百只的人不怕，出 $100。他买到，所以价格里没有这份补偿','价格怎么被推上去，图在 <a href="#d3b2">Day 3 的 B2</a>'))}
+${st('d5a4','A4','多一层汇率','英国股票，换成美元赚多少 · 上集 7:40',
+ pic(sqfx),
+ fx(R`1+r^{\$}=(1+r^{\pounds})(1+ds)`,'r：回报率，右上角是用哪国的钱算。ds：英镑涨跌百分之几')+fx(R`15\%-5\%-0.75\%=9.25\%`,'股票，汇率，两个相乘：赚到的 £15 也贬了 5%')+pt('等于同时拿着股票和英镑，又是一个组合（A1）','σ：股票 15.88%，英镑 10.15%，加起来 26%，实际只有 18.51%。因为 ρ = −0.06，几乎不同步')+no('218.5 ÷ 200 = 1.0925 是连本带利，回报率是 9.25%。'))}
+${st('d5a5','A5','为什么要买到国外','各国不那么同步 · 上集 9:47',
+ pic(many)+pt('单看美国最好：回报 12.10%，七国最高；σ 15.12%，七国最低。还是该买外国，因为要看 ρ','和美国的 ρ：Canada 0.74，UK 0.59，Japan 0.36'),
+ tb(['什么让股票一起动','例子','跨国能分散吗'],['Global factor','金融危机','不能，大家一起跌'],['Industry factor','芯片需求下降','能，各国行业不同'],['Country factor','英国加息、脱欧','能，各国政策不同'])+pt('新兴市场（emerging markets）单独很险，放一点反而稳：换 10% 买巴基斯坦（ρ 0.14），σ 从 15.12% 降到 14.56%','不是个个行：换成阿根廷（ρ 0.30，晃得太厉害），升到 15.99%。还要小心投资限制和金融危机'))}
+${st('d5a6','A6','PPP 和 home bias','各国的人该不该买一样的 · 上集 12:07，13:29',
+ pic(real)+'',
+ fx(R`\text{实际回报}\approx r^{\pounds}+ds-\pi_{\$}`,'美国人买英国股票：股票，加英镑涨跌，减美国通胀')+pt('PPP 成立：英镑正好涨 3%，补上通胀差（5% − 2%）。大家赚的一样，都买 WM','Equity home bias puzzle：现实里放在本国的，远比理论说的多。四个解释：对冲本国风险，更了解本国公司，太乐观，爱国')+ask('为什么 PPP fail，就多放本国资产？','外国资产多一份汇率的风险，本国资产没有。本国物价涨，本国公司的收入往往也涨，还能帮你挡一挡（hedge）。所以从 WM 出发，本国多放一点。')+no('多出来的主要是 real exchange rate 的风险（<a href="#d4a4">Day 4 的 A4</a>），不是通胀。股票自己的风险，PPP 成立时也在。'))}
+${st('d5b1','B1','Alpha','该赚多少，多赚了多少 · 下集 0:38',
+ pic(alpha)+pt('微软，讲义的数字：r<sub>f</sub> + β × 市场溢价 = 4.87% + 1.49 × 7.95% = 16.7%。实际 23% 是假设的'),
+ fx(R`\alpha_j=E(r_j)-\big[r_f+\beta_j(E(r_m)-r_f)\big]`,'α（alpha）：实际平均赚的，减去 CAPM 说该赚的。每年百分之几')+fx(R`r_j-r_f=\alpha_j+\beta_j(r_m-r_f)+\varepsilon_j`,'用数据跑回归：β 是斜率，α 是截距')+pt('CAPM 对，α 就是 0。α 明显不是 0（statistically significant，不像碰巧），叫 CAPM anomaly（异象）')+tb(['编的','赚了','该赚','α'],['X，β 是 2','20%','20.77%','−0.8%'],['Y，β 是 0.5','12%','8.85%','+3.2%'])+no('回报高不等于有 α。X 赚得多，只是风险大。'))}
+${st('d5b2','B2','Size 和 SMB','小公司多赚 · 下集 3:36',fig(pipe,'从排队到 alpha',[
+ ['q','先看柱子','每年按市值（股价 × 股数）从小到大排队。每组很多只，公司自己的风险就抵掉了（A3）。'],
+ ['s mny b','买 S，卖空 B','卖空：先借 B 的股票卖掉，以后买回来还。收到的 $100 拿去买 S，自己没出钱，所以叫 zero-cost。'],
+ ['s smb b','赚的是两边的差','SMB，small minus big。S 平均赚 17%，卖空 B 平均亏 12%，剩 5%。',R`E(\text{SMB})=E(r_S)-E(r_B)`],
+ ['smb reg','还要过 CAPM 这一关','小公司可能 β 也高，本来就该多赚。跑 B1 的回归，α 明显大于 0，才叫 size anomaly。'],
+ ['reg r1 r2','α 大于 0，有两种读法','价格错了，就是白赚的。CAPM 漏了一种风险，多赚的就是补偿。学术界多用第二种：把 SMB 和 HML 加进模型，就是 Day 6 的 Fama-French 三因子。']])+
+ `<div class="two gap"><div>${fx(R`r_{\text{卖空}}=-\,r_{\text{拿着}}`,'Short selling（卖空）：$100 卖，$80 买回来还，赚 20%；拿着的亏 20%')}${no('“小公司赚得多”还不是异象，要说 α 大于 0。')}</div><div>${pt('为什么不只买 S：里面有市场涨跌。一买一卖大体抵掉，剩下大小带来的差别','5% 是以每边 $100 为底，不是本金','价格错了，还是漏了风险，为什么分不清：算 α 要先有模型，模型错了，α 也跟着错')}</div></div>`)}
+${st('d5b3','B3','Value 和 HML','便宜的公司多赚，做法和 B2 一样 · 下集 6:00',
+ pic(bm)+pt('B/M 低叫 growth：大家信它会长大，肯出高价','B/M 高叫 value：卖得便宜。可能被低估，也可能真有麻烦'),
+ fx(R`\text{B/M}=\frac{\text{book value}}{\text{market value}}`,'Book-to-market：账本上值多少，除以市场上卖多少')+tb(['','SMB','HML，high minus low'],['按什么排','市值','B/M'],['买谁','小公司 S','B/M 高，value'],['卖空谁','大公司 B','B/M 低，growth'],['赚多少','E(r<sub>S</sub>) − E(r<sub>B</sub>)<br>17% − 12% = 5%','E(r<sub>H</sub>) − E(r<sub>L</sub>)<br>16% − 12.5% = 3.5%'],['CAPM 的 α','大于 0，size anomaly','大于 0，value anomaly'])+no('B/M 的 B 是 book，SMB 的 B 是 big。'))}
+${st('d5x','做题','先看题目问什么','',tb(['题目问','用','写什么'],['Topic 4 Q1：国际投资者该怎么投','A2，A6','都换成本国货币，画边界，拉最陡的线：T-bill 加 WM。PPP 不成立，本国多放一点'],['Topic 4 Q2：跨国分散的好处，各国为什么不同步','A5','风险更低，回报可能更高。行业不同，政策不同'],['Topic 4 Q3：国际版 market model，两种风险','A3，A6','把 r<sub>m</sub> 换成 WM 的回报，再把方差分成两份'],['Topic 5 Part I Q1：size 和 value 为什么是 CAPM 的失败','B1 到 B3','下面五步。老师的要点在 Dropin_Topic_5 第 6 页'],['Mock Q9：一个新策略值不值得投','Day 6 后','思路一样：模型，回归，看 α。CAPM 换成四因子模型。要点在同一份第 10 页'])+
+ `<h4 class="gap">五步写成英文，可以抄到 A4 纸上 · 下集 8:59</h4><ol class="a4" style="margin-top:12px"><li><b>1 CAPM</b>E(r<sub>j</sub>) − r<sub>f</sub> = β<sub>j</sub>[E(r<sub>m</sub>) − r<sub>f</sub>]<br>Only exposure to market risk, measured by β, earns a risk premium.</li><li><b>2 Regression</b>r<sub>j</sub> − r<sub>f</sub> = α<sub>j</sub> + β<sub>j</sub>(r<sub>m</sub> − r<sub>f</sub>) + ε<sub>j</sub><br>The intercept α is the average return above the CAPM prediction. If the CAPM holds, α&nbsp;=&nbsp;0.</li><li><b>3 Anomalies</b>Small firms and high-B/M firms have significantly positive α, so the CAPM fails. High returns alone would not prove this.</li><li><b>4 Zero-cost strategies</b>E(SMB) = E(r<sub>S</sub>) − E(r<sub>B</sub>)<br>E(HML) = E(r<sub>H</sub>) − E(r<sub>L</sub>)<br>SMB buys small firms with the proceeds of short-selling big firms. HML buys value and shorts growth.</li><li><b>5 Topic 4，加分</b>Portfolios diversify away idiosyncratic risk, and long–short removes most market risk. A positive α may still be compensation for a risk the CAPM omits.</li><li><b>写的时候</b>方程要写出来，每个符号说是什么，再说为什么用它。完整的英文句子，不用推导。</li></ol>`)}
+</div>`);
+
+const day6=day(6,'pink','var(--pt)','Topic 5（p22 到 p88）',['这么多模型，','什么时候用哪个？'],'只问三个问题：市场通不通，有几种风险，汇率有没有风险。时间不够，就只看下面这张图和“总表”。A 组是上集，买美国股票；B 组是下集，买外国股票。这一天考论述题，不考计算。',`${fig(which,'三个问题选模型',[
+ ['q1 q2','先看坐标','横着：钱能不能自由买到别国的股票。竖着：只有市场这一种风险有报酬，还是有好几种。'],
+ ['q1 wc','起点：World CAPM','市场完全相通，只看市场一种风险，PPP 也成立。三个条件都在，才用它。'],
+ ['lc bh wc','市场不通，往左走','完全隔开，只能买本国的，就和本国股市比。通一部分，两个模型按比例 w 混合。'],
+ ['wc gm','不止一种风险，往下走','小公司、便宜的公司、近期赢家也多赚。把它们做成因子加进来，用全球的股票做，前面加 G。'],
+ ['gm hy lm','两样都有，走到中间','通一部分：全球一套因子，本地再来一套，叫 Hybrid。完全隔开：只用地区或本国的一套。'],
+ ['wc cu','问题三：汇率','PPP 不成立，换回美元时多一种躲不掉的风险。每种货币加一项。'],
+ ['lm ev hy gm','最后看数据','买发达市场，用地区的。有新兴市场，用混合的。只用全球的，数据说不够。']])}
+<div class="rail">
+${st('d6t','总表','所有的模型','每次只多一样东西',
+ `<h4>买美国股票（上集）</h4>`+pic(lego)+pt('CAPM 漏了小公司、便宜的公司：加 SMB、HML，变成三因子（Fama–French，FF3）','三因子漏了近期的赢家：加 WML，变成四因子（Carhart）','三因子漏了盈利强的、投资少的：加 RMW、CMA，变成五因子（FF5）。里面没有 WML'),
+ `<h4>买外国股票（下集）</h4>`+tb(['哪个假设断了','换成','多了哪一项'],['都没断','World CAPM','市场换成全世界'],['① 市场只通一部分','Bekaert–Harvey','w × World CAPM + (1&nbsp;−&nbsp;w) × Local CAPM'],['② PPP 不成立','International CAPM','World CAPM + 每种货币一项 γ·SRP'],['③ 不止一种风险','全球 FF3，Carhart，FF5','上集的模型，因子前面加 G'],['① 和 ③：通一部分，好几种风险','Hybrid','全球一套 + 本地一套，因子数 × 2'],['① 和 ③：完全隔开，好几种风险','地区或本国多因子','因子前面换成 R 或 L'])+pt('公式不用背，公式表第 3、4 页全有。但它不说什么时候用，也不解释字母，这两样要自己写'))}
+${st('d6a1','A1，A2','加因子','α 怎么变成 β · 上集 0:39，2:11',
+ pic(fund)+pt('CAPM 看不见“小公司”这种风险，就把 3% 叫 α','加进 SMB：它跟着小公司走，s = 1，该多赚 1 × 3%。α 没了，这叫 alphas become betas','FF（Fama–French）的选法：CAPM 在哪里失败，就把哪里加进去'),
+ fx(R`\begin{aligned}E(r_j)-r_f&=\beta_j\big(E(r_m)-r_f\big)\\&\quad+s_j\,E(\text{SMB})+h_j\,E(\text{HML})\end{aligned}`,'每一项都是：有多敏感（倍数）× 这种风险平均多赚多少（每年百分之几）')+tb(['','大于 0','小于 0'],['s','像小公司','像大公司'],['h','像 value，便宜','像 growth，贵'])+pt('为什么有报酬：坏时候，小公司和便宜的公司可能一起亏。大家怕，先压低价，以后平均赚得多。这只是 hypothesis，写 may','微软（讲义）：4.87% + 0.98 × 7.95% − 0.40 × 3.32% − 1.24 × 5.05% = 5.1%')+no('s 不是公司的大小，是回报跟着谁走。'))}
+${st('d6a4','A4，A5','五个策略','买一头，卖空另一头 · 上集 8:12，11:37',
+ tb(['策略','买 − 卖空','一年约赚','谁解释不了'],['SMB<br>small minus big','小公司 − 大公司','17 − 12<br>= 5%','CAPM'],['HML<br>high minus low','便宜 − 贵','16 − 12.5<br>= 3.5%','CAPM'],['WML<br>winner minus loser','近期赢家 − 输家','21 − 13<br>= 8%','三因子'],['RMW<br>robust minus weak','盈利强 − 弱','13.4 − 10.6<br>= 2.8%','三因子'],['CMA<br>conservative minus aggressive','投资少 − 多','14.8 − 12.3<br>= 2.5%','三因子']),
+ pt('五个的做法都一样：排队，分五组，跑回归看 α，买一头卖空另一头。图在 <a href="#d5b2">Day 5 的 B2</a>','WML（momentum，动量）：按过去 6 个月排，跳过最近 1 个月。头 12 个月有效，之后会倒过来','RMW 看盈利：营业利润 ÷ 账面股东权益','CMA 看公司自己扩张多快（总资产增长），不是你去投资它','Factor zoo：已经找出约 300 个 α，很多是 data mining，试多了碰巧')+no('W 在 WML 是 winner，在 RMW 是 weak。L 在 HML 是 low，在 WML 是 loser。CML 不是因子，是 <a href="#d5a2">Day 5 的那条线</a>。'))}
+${st('d6a3','A3，A6','看 α','真本事，还是风险的报酬 · 上集 6:24，13:16',
+ pic(hedge)+pt('结果一：每 $1 买 $5 赢家，卖空 $5 输家。跌的时候也是 5 倍。买 momentum 的 ETF（exchange-traded fund，像股票一样买卖的指数基金）更便宜','结果二：四种风险解释不了。查完四件事再投')+flow('pink','扣掉成本还在？','换一段数据还在？','换五因子还在？','和手里的不同步？'),
+ fx(R`\begin{aligned}r_{j,t}-r_{f,t}&=\alpha_j+\beta_j(r_{m,t}-r_{f,t})+s_j\,\text{SMB}_t\\&\quad+h_j\,\text{HML}_t+w_j\,\text{WML}_t+\varepsilon_{j,t}\end{aligned}`,'公式去掉 E，加上 α 和误差 ε，用历史数据跑回归，检验 α = 0。这是 Carhart 的')+tb(['微软（讲义）','用 CAPM','用三因子'],['实际，假设的','23%','23%'],['该赚','16.7%','5.1%'],['α','6.3%','17.9%'])+pt('巴菲特的 Berkshire：α 每月 0.65%，一年约 7.8%。β 0.67，s −0.5，h 0.38，所以风险小，买大公司，买便宜的')+no('加因子，α 不一定变小。α 永远是相对某个模型说的。'))}
+${st('d6b1','B1','三根柱子','World CAPM 靠三个假设 · 下集 0:32',
+ pic(pillars),
+ fx(R`E(r_j)-r_f=\beta_{j,w}\big(E(r_w)-r_f\big)`,'w：world，全世界的股票按市值加起来，用 MSCI World 指数代替。回报都换成美元')+ask('第三根柱子，“只有市场风险有报酬”，到底是什么意思？','报酬就是平均多赚的那一份，risk premium。工厂着火这种风险，多买几只就能躲掉，担了也没人多给你钱。全球衰退躲不掉，才会多给。所以只看 β。')+pt('它断了的样子：β 一样的两只股票，平均赚的却不一样。说明还有别的风险也有报酬'))}
+${st('d6b2','B2','市场通不通','同一只股票，该赚 7% 还是 16% · 下集 1:54',
+ bars([['隔开',100,'16%','blue'],['通六成',66,'10.6%','purple'],['相通',44,'7%','ink']])+pt('隔开：4% + 1.5 × 8% = 16%，和本国股市比','相通：4% + 0.5 × 6% = 7%，和世界比','通六成：4% + 0.6 × 3% + 0.4 × 12% = 10.6%','这些数字是编的')+pt('为什么隔开要 16%：手里只有本国股票，国家出事，全部一起跌，躲不掉。能买全世界，就躲得掉'),
+ fx(R`\begin{aligned}E(r_j)&=r_f+w_t\,\big[\beta_{j,w}(E(r_w)-r_f)\big]\\&\quad+(1-w_t)\big[\beta_{j,l}(E(r_l)-r_f)\big]\end{aligned}`,'Bekaert and Harvey (1995)。l：local，本国。w<sub>t</sub>：通了多少，0 到 1')+pt('w<sub>t</sub> 看两个比例：贸易额 ÷ GDP（国内生产总值），股市总值 ÷ GDP。越高越通','为什么不通：不熟悉，法律限制，交易成本，税，政治风险，汇率风险','发达市场大多相通，新兴市场隔得多')+no('三个 w：β<sub>j,w</sub> 的 w 是 world，w<sub>t</sub> 是通了多少，Carhart 的 w<sub>j</sub> 是对 WML 有多敏感。'))}
+${st('d6b3','B3','汇率风险','PPP 不成立，多一种躲不掉的风险 · 下集 4:50',
+ `<h4>−2% 和 13% 怎么算出来的：$100 买英国股票</h4>`+tb(['英镑一年后','涨 3%','跌 5%','涨 10%'],['今天换成英镑，÷ 1.25','£80','£80','£80'],['股票涨 8%','£86.4','£86.4','£86.4'],['那时 £1 值','$1.2875','$1.1875','$1.375'],['换回美元','$111.2','$102.6','$118.8'],['物价涨 5%，÷ 105','+5.9%','−2.3%','+13.1%'],['快算：8% + 英镑 − 5%','6%','−2%','13%'])+pt('数字是编的。涨 3% 就是 PPP 成立：美国物价涨 5%，英国涨 2%','英国人不用换钱，一直是 8% − 2% = 6%')+''+fx(R`\begin{aligned}E(r_j)&=r_f+\beta_{j,w}\big(E(r_w)-r_f\big)\\&\quad+\gamma_{j1}\text{SRP}_1+\dots+\gamma_{jk}\text{SRP}_k\end{aligned}`,'International CAPM。γ：对这种货币有多敏感，倍数。大于 0，这种货币涨，它就多赚')+pt('德国股票（讲义）：4.25% + 1 × 6% + 1 × 1.5% − 0.3 × 1.75% = 11.225%。最后两项是欧元和日元'),
+ pic(srp)+fx(R`\begin{aligned}\text{SRP}_{\pounds}&=\frac{E_t[S(t{+}1,\$/\pounds)]}{S(t,\$/\pounds)}\,(1+i_{\pounds})\\&\quad-(1+i_{\$})\end{aligned}`,'SRP：currency risk premium，只冒英镑的风险，平均多赚多少。例子是讲义的，讲义写 1.2%，算出来是 1.12%')+ask('为什么 UIP 成立，SRP 就是 0？CIP 成立呢？','UIP 说的就是两条路平均拿到一样多。SRP 是 B 路减 A 路，一样多，减出来就是 0。CIP 管的是锁好的 F，SRP 的公式里没有 F，所以看 UIP，不看 CIP。')+no('PPP 成立时，汇率照样动，只是正好补上通胀差。跌 5% 和涨 10% 是两种可能，今天不知道是哪一种，这个“不知道”就是风险。'))}
+${st('d6b4','B4，B5','全球因子和混合','还是那五个策略，换个范围排队 · 下集 7:56，10:08',
+ tb(['前缀','在哪里排队','什么时候用'],['G，global','各国一起排','市场完全相通'],['R，regional','一个地区里排','地区里面通，地区之间不通'],['L，local','一个国家里排','这个国家自己隔开'])+pt('GSMB：全球小公司 − 全球大公司。LHML：本国便宜的 − 本国贵的','论文里的 local 常常也包括地区')+'',
+ fx(R`\begin{aligned}&E(r_j)-r_f=\beta_{j,w}(E(r_w)-r_f)\\&\quad+s_{j,G}E(\text{GSMB})+h_{j,G}E(\text{GHML})\\&\quad+\beta_{j,l}(E(r_l)-r_f)\\&\quad+s_{j,l}E(\text{LSMB})+h_{j,l}E(\text{LHML})\end{aligned}`,'Hybrid 三因子：前两行全球，后两行本地')+pt('因子数 × 2：三因子变 6 个，四因子变 8 个，五因子变 10 个','为什么没有 w：越相通，全球那几个 β、s、h 越大，本地的越小。回归自己会估出来')+pt('第三根柱子断的证据：value 在 13 个市场里 12 个有，平均一年 7.6%。Momentum 在 12 个欧洲国家都有。盈利和投资在发达市场也有，日本几乎没有')+no('Fama–French 的全球因子只用发达市场的股票，里面没有中国。'))}
+${st('d6b6','B6','数据说用哪个','两篇论文，结论为什么不一样 · 下集 11:28，13:38',fig(proof,'两份成绩单',[
+ ['hf hk','先懂怎么考','拿一组股票当考卷，用模型跑回归。α 都接近 0，叫“解释得了”。还剩很多 α，叫“解释不了”。'],
+ ['g0 g1 g2','全球模型：两篇都说不够','全世界只用一套因子，还剩很多 α。说明世界没有完全相通。'],
+ ['hf r1 x1 r0 x0','Fama–French：地区的就够','欧洲的股票用欧洲的因子，大体解释得了。2012 年又试了混合的，没多解释什么，就用简单的。'],
+ ['hk x2 r2 r0 x0','Karolyi–Wu：两套都要','按外国人买不买得到来分：买得到的做全球因子，主要本国人买的做本地因子。混合比全球好得多，和地区的比，一样好或更好。'],
+ ['c0 c1 c2 hf hk','为什么不一样','考卷不同。发达市场在地区里面大体相通，一套就够。新兴市场半开半关，要两套。两篇不矛盾。'],
+ ['r1 x2','还没解决的','Fama–French：momentum 还是解释不好。Karolyi–Wu：没考盈利和投资。写进答案，就是 critically evaluate。']])+
+ `<div class="two gap"><div>${tb(['你买的是','用哪个','理由，要写出来'],['美国','Carhart 或 FF5','只在美国买'],['德国，发达市场','欧洲的多因子','Fama and French (2012, 2017)'],['中国，新兴市场','Hybrid','Karolyi and Wu (2018)'],['没锁汇率，PPP 不成立','再加 γ·SRP','多一种躲不掉的风险'])}</div><div>${pt('Fama–French：四个地区，北美、欧洲、日本、亚太','Karolyi–Wu：46 个国家，37,000 多只股票，其中 11,000 只来自 23 个新兴市场','没有唯一答案，老师看的是你的理由通不通','拿不准：多跑几个模型，α 都在，才更可信')}</div></div>`)}
+${st('d6x','做题','先选模型，再看 α','',tb(['题目问','用','写什么'],['Mock Q9，也是 Part II Q1：美国的新策略，值不值得投','A3，A6','Carhart 的公式，四个因子各是什么；回归；α 是 0 不投，大于 0 再查四件事'],['Part I Q2：三个异象，为什么是三因子的失败','A4，A5','三因子回归，看 α；赢家、盈利强、投资少的 α 大于 0；三个策略买谁，卖空谁'],['Part I Q3：World CAPM，两种情况下怎么改','B1 到 B3','假设，三个公式，每个字母是什么'],['Part I Q4：用两篇论文评价多因子模型。2020 年 Q5 类似','B4 到 B6','混合 Carhart 的公式；两篇的结果；为什么不同；momentum 没解决'],['Part II Q2：中国股票的 HML_EP。2023 年 Q5 几乎一样','三个问题','说清选哪个，为什么；再跑回归看 α。老师的要点用全球 Carhart 举例，我们选 Hybrid，因为中国只通一部分'])+pt('老师的要点在 Dropin_Topic_5 第 7 到 13 页','题目可能换人、换市场：投资者是英国人，回报和 r<sub>f</sub> 就全换成英镑；买的是发达加新兴，就用混合')+
+ `<h4 class="gap">写成英文，可以抄到 A4 纸上 · 上集 16:30，下集 15:23</h4><ol class="a4" style="margin-top:12px"><li><b>1 选模型</b>I use a hybrid Carhart model as the benchmark because China is only partially integrated with world markets (Karolyi and Wu, 2018).</li><li><b>2 World CAPM 的假设</b>It assumes fully integrated markets, PPP, and that only world market risk is priced.</li><li><b>3 通一部分</b>w<sub>t</sub> is the degree of integration. w<sub>t</sub>&nbsp;=&nbsp;1 gives the World CAPM; w<sub>t</sub>&nbsp;=&nbsp;0 gives the local CAPM.</li><li><b>4 汇率</b>If PPP fails, investors bear real currency risk and may require a premium, γ&nbsp;×&nbsp;SRP, for each currency.</li><li><b>5 检验</b>I regress the strategy’s return on the factors and test α&nbsp;=&nbsp;0. If α&nbsp;=&nbsp;0, the return is compensation for known risks, not skill.</li><li><b>6 证据</b>Purely global models fail in both studies. Regional models largely work in developed markets; hybrid models do as well or better once emerging markets are included. Momentum remains hard to explain.</li></ol>`)}
+</div>`);
+
+const day7=day(7,'teal','var(--pt)','Topic 6',['看着能白赚，','为什么一直没人赚走？'],'两件事。A 组是上集：汇率锁住了，CIP 的差价还在。B 组是下集：汇率没锁，carry trade 平均还赚。这一天考论述题，也就是 Section B 的 Q10。主攻 Q9 的话，B 组可以先只看那张图。',`${fig(four,'A2 · 套利四步',[
+ ['r1 r2 r3 r4 g','先看这一圈','从左下角开始。借 $100，换成英镑，存一年，用今天签好的 forward 换回美元。还掉 $102，好像白赚 $0.98。'],
+ ['r1 r2 r3 r4 bs','那为什么没人赚走？','每一步都藏着一个假设：① 按 2% 借得到。② 没有手续费。③ 钱存得住，拿得出来。④ 对方到期会来换。⑤ 账变大不用花钱。'],
+ ['p1 r2 r3','危机前：坏在 ②③','扣掉手续费，再扣掉国家不还钱、不让钱出来的风险，差价几乎没了。真的机会只有几秒。'],
+ ['p2 r1 r4','危机中：坏在 ①④','美元短缺，按 2% 借不到。对方可能倒闭，到期不来换。多出来的是风险的补偿。'],
+ ['p3 bs r1','危机后：坏在 ⑤①','监管要求账越大，股东的钱越多，不划算。各家银行借美元的利率也不同，多数做不了。'],
+ ['r1 r2 r3 r4 bs g','写进答案的一句','差价不等于白赚。它是风险的补偿，或者套利的人受到限制，叫 limits to arbitrage。']])}
+<div class="rail">
+${st('d7a1','A1','差了多少','CIP 和 CID · 上集 0:37',
+ fx(R`1+i_{\$}=\frac{S(\pounds/\$)\,(1+i_{\pounds})}{F(\pounds/\$)}`,'CIP：直接存美元 = 绕道英镑。S、F 都是 $1 值多少英镑')+fx(R`\text{CID}=\frac{S(\pounds/\$)\,(1+i_{\pounds})}{F(\pounds/\$)}-(1+i_{\$})`,'CID：CIP deviation，绕道英镑 − 直接，每年百分之几'),
+ tb(['今天签的 F','绕道英镑','CID'],['0.84','0.816 × 1.05 ÷ 0.84<br>= 1.02','0，CIP 成立'],['0.832','0.816 × 1.05 ÷ 0.832<br>= 1.0298','+0.98%'])+pt('i<sub>$</sub> = 2%，i<sub>£</sub> = 5%，数字是编的','CID 大于 0：绕道英镑拿得多，借美元，投英镑。小于 0 就反过来','公式表的 CID 用 d 和 f 写。把 d 当美元、f 当英镑，第二种写法就是它。放反了，正负号会反过来，所以先写定义，再说正负')+no('basis = −CID。Basis 是负的，就是 CID 是正的，说的是同一件事。'))}
+${st('d7a3','A3','危机前','差价几乎都是假的 · 上集 4:20',
+ tb(['用哪种利率算','扣掉手续费以后'],['国库券，T-bill','85% 的机会没了。剩下的，是国家不还钱，或者不让钱出来的风险'],['Eurocurrency rate，都存在伦敦','差不多 100% 没了']),
+ pt('两边都放伦敦，风险一样，差价就没了。所以剩下的那点，是风险的补偿（Frenkel and Levich, 1975, 1977）','不让钱出来，叫 political risk：不许投，不许换，不许汇回去','每一笔报价都看：真机会有，几秒就被抢走（Akram et al., 2008）')+no('Eurocurrency 和欧元没有关系，是存在本国以外的货币。'))}
+${st('d7a4','A4','危机中','Dealer 怕你不还，把 F 压低 · 上集 6:59，FX swap 7:52',
+ pic(swap)+''+ask('直接借美元就好了，为什么要多此一举？','不是谁都能按 2% 借到美元。英国公司在美国没人熟悉，在本国借英镑却容易。危机时美国的银行不肯借，大家都挤到 swap 这边来。')+ask('CIP 就是 FX swap 吗？Carry trade 呢？','CIP 是条件，套利那四步里的 ② 和 ④ 合起来才是 FX swap。Carry trade 方法一只有今天的 spot，方法二只有 forward，都不是，汇率也没锁。'),
+ fx(R`1+i_{\$}\;<\;\frac{S(\pounds/\$)\,(1+i_{\pounds})}{F(\pounds/\$)\downarrow}`,'左边：直接借美元。右边：用 swap 借美元（Baba and Packer, 2009）')+`<h4>为什么是把 F 调低</h4>`+tb(['F，$1 换回多少英镑','换回 £0.8568 要付'],['0.84','0.8568 ÷ 0.84 = $1.02'],['0.832','0.8568 ÷ 0.832 = $1.0298'])+flow('teal','Lehman 倒了，谁也不信谁','dealer 怕你一年后不来换','要补偿，只有 F 能谈','F 压低，你要多付美元','CID 大于 0')+''+no('套利的人借美元，从 swap 借出去。需要美元的公司借英镑，从 swap 借进来。两边方向相反。'))}
+${st('d7a5','A5','危机后','差价还在，因为不值得做 · 上集 12:01',
+ `<h4>套利 $100，值不值得（编的）</h4>`+bars([['套利赚',75,'$0.30','green'],['多花',100,'$0.40','red']])+tb(['一步一步',''],['银行借 $100，再存出去','资产多 $100'],['监管 Basel III：账越大，股东的钱越多','假设多放 $5 equity'],['股东要 10%，借钱只要 2%','每 $1 多花 8%'],['多花','5 × 8% = $0.40'],['赚 − 多花','0.30 − 0.40 = −$0.10'])+'',
+ tb(['论文','说什么'],['Borio et al. (2016)<br>坏在 ⑤','借了又存，占用资产负债表'],['Du et al. (2018)<br>坏在 ⑤','欧洲的银行只在季末被检查，差价偏偏在季末跳高'],['Rime et al. (2019)<br>坏在 ①','好银行 2% 借到，赚 0.98%。普通银行 3.2%，亏 0.22%。好银行借多了，也会变贵'])+no('Equity 是股东的钱，不是抵押品。危机后做 forward 要交抵押（collateral，margin），对方不还，抵押归你，所以对手方的风险小了，才要另找原因。'))}
+</div>
+<div class="gap">${fig(story,'B 组 · 一个问题，两个答案',[
+ ['u','UIP 怎么说','汇率没锁。英镑利率高 3%，英镑就该跌掉约 3%，借美元投英镑，平均赚 0。'],
+ ['f','数据怎么说','高利率货币平均没跌，还涨。利息赚一份，汇率再赚一份。'],
+ ['r1 r2','答案一：因为危险','Carry trade 偏偏在市场最慌的时候亏。没有补偿，没人肯做。平时多赚的，就是补偿。'],
+ ['m1 m2','答案二：因为借不到那么多钱','就算不怕风险，投机的人能借的钱有限，只能一点一点买。英镑被慢慢推高，离该有的价格越来越远。'],
+ ['c r2 m2','合起来','两个都说危机时会突然大亏。补偿可以长期有。泡沫只是短期，最后会破。']])}</div>
+<div class="rail">
+${st('d7b1','B1，B2','UIP 和 β','平均真的赚 · 下集 0:40，2:55',
+ fx(R`\begin{aligned}&\frac{S(t{+}1,\$/\pounds)-S(t,\$/\pounds)}{S(t,\$/\pounds)}\\&\quad=\alpha+\beta\left[\frac{i_{\$}-i_{\pounds}}{1+i_{\pounds}}\right]+\varepsilon\end{aligned}`,'左边：英镑涨跌多少。右边：利率差。UIP 成立：α = 0，β = 1')+no('B 组的 S 是 £1 值多少美元，和 A 组反过来。这里的 α、β 也不是 CAPM 的。'),
+ tb(['β','英镑','借 $1 投英镑赚'],['1，UIP','跌 2.86%','1.02 − 1.02 = 0'],['0','不动','1.05 − 1.02 = 3%'],['−1','涨 2.86%','1.08 − 1.02 = 6%'])+pt('i<sub>$</sub> = 2%，i<sub>£</sub> = 5%，编的。数据里 β 常常小于 0','35 年，20 种货币一起做：平均每年 4.6%，波动 5.1%。每冒 1% 的风险赚 0.89，美国股票只有 0.41（Burnside et al., 2011）','β 小于 0 就够赚钱了，但不是必须：β 是 0 也赚'))}
+${st('d7b3','B3','答案一：因为危险','6% 是什么风险的补偿 · 下集 4:05',
+ pic(six)+pt('60 个国家按利率排队，分六组。每组都是借美元去投','HML_FX = Ca6 − Ca1 = 4% − (−2%) = 6%。投利率最高的，借利率最低的，就是 carry trade','RX：六组的平均，1%，代表外币对美元整体的涨跌')+no('Topic 5 的 HML 比股票便宜还是贵，HML_FX 比利率高低。'),
+ pic(pay7)+tb(['加哪个因子','坏日子是什么'],['HML_FX<br>Lustig et al. (2011)','高利率货币一起跌，没说为什么'],['GVOL，global FX volatility<br>Menkhoff et al. (2012)','汇率波动突然变大'],['GIL，global FX illiquidity<br>Mancini et al. (2013)','突然很难卖掉'])+pt('三个公式都在公式表上，都是 RX 加一个因子。做法和 <a href="#d6a3">Day 6 的看 α</a> 一样：跑回归，α = 0 就是补偿','−2 × −3%：波动变大时 carry 亏，所以敏感度是负的。GVOL 像保险，平均要付钱，也是负的')+no('α = 0 不是不赚钱。它平均还是赚 6%，只是全是补偿。'))}
+${st('d7b4','B4','答案二：因为借不到钱','慢慢涨，突然崩 · 下集 10:15',
+ pic(crash)+pt('摩擦：能借的钱有限，又怕一次大亏就出局，所以只能慢慢进（Brunnermeier et al., 2009）','聪明人知道会跌，也不敢早早做空：英镑再涨一点，他先亏光'),
+ `<h4>坏消息一来，为什么越跌越快（编的）</h4>`+tb(['','平时','跌 10%','卖 40 还债'],['资产','100','90','50'],['欠银行','80','80','40'],['自己的钱','20','10','10'],['占比，银行要 20%','20%','11%','20%'])+flow('purple','跌 10，却要卖 40','大家手里都是英镑，一起卖','价格再跌，又要卖')+pt('借不到新钱，叫 funding liquidity 变差。没人肯接，叫 market liquidity 变差。两个互相推，叫 liquidity spiral','事先的信号：VIX（股市的恐慌指数）升高。Risk reversal = call 的价格 − put 的价格，是负的，说明大家更怕英镑大跌'))}
+${st('d7x','做题','Section B 的 Q10','',tb(['题目问','用','写什么'],['Mock Q10，也是 Part II Q1：美元和英镑的 CIP 差价，回测赚很多，是无风险套利吗','A1 到 A5','不一定。CIP 和 CID，套利四步，哪一步有风险或成本，都要说到美元和英镑。英美的政治风险很小，直接说不重要'],['2023 年 Q6：换成墨西哥比索','A3','重点变成管制、国家不还钱、手续费'],['Part I Q1：危机中','A4','用 FX swap 讲：美元短缺，对手方，F 压低'],['Part I Q2；2020 年 Q6：危机后','A5','三篇论文，各坏在哪一步'],['Part I Q3，Q4；2020 年 Q7：为什么 UIP 不成立','B1，再 B3 或 B4','先写回归，β 小于 0，再讲原因。Q4 要提 risk reversal。2020 年那题两个都写'],['Part II Q2：同事的外汇新策略，投不投','B3','用 GVOL 那个模型跑回归。α = 0 不用投；α 大于 0，再查手续费、新数据、漏掉的风险'])+pt('老师的要点在 Dropin_Topic_6_1 第 8 到 10 页，Dropin_Topic_6_2 第 8 到 12 页')+
+ `<h4 class="gap">写成英文，可以抄到 A4 纸上 · 上集 15:40，下集 15:56</h4><ol class="a4" style="margin-top:12px"><li><b>1 直接回答</b>The high returns should not necessarily be interpreted as arbitrage profits. They may be compensation for risk or reflect limits to arbitrage.</li><li><b>2 套利四步</b>If CID&nbsp;&gt;&nbsp;0, Kim could borrow dollars, convert them into pounds at the spot rate, invest the pounds, and sell the proceeds forward for dollars today.</li><li><b>3 危机中</b>Dollars were scarce and counterparty risk was high. Dealers lowered F(£/$) to charge a risk premium, so CID&nbsp;&gt;&nbsp;0 (Baba and Packer, 2009).</li><li><b>4 危机后</b>Leverage rules made this balance-sheet-intensive trade costly, and deviations spike at quarter-ends (Borio et al., 2016; Du et al., 2018).</li><li><b>5 Carry，风险</b>Carry trades lose money when FX volatility unexpectedly rises, so their average returns compensate investors for this risk. If so, α&nbsp;=&nbsp;0.</li><li><b>6 Carry，摩擦</b>Funding constraints and crash risk make speculators build positions gradually, so the pound keeps appreciating, violating UIP, until forced selling causes a crash.</li></ol>`)}
+</div>`);
+
+$('#app').innerHTML=over+day1+day2+day3+day4+day5+day6+day7+'<div class="wrap"><footer>公式对照过讲义和公式表，tutorial 的数字对照过官方答案。Mock 的答案是自己算的，等官方答案出来再核对。Topic 4 的练习题没有官方答案，写法是按讲义和老师的提示整理的。Topic 5 和 Topic 6 的写法对照过答疑课的要点。标“编的”的数字，讲义里没有。</footer></div>';
+
+/* ---------- behaviour ---------- */
+for(const d of $$('.day'))for(const s of $$('[data-go]',d)){const [c,...r]=s.dataset.go.split(' '),a=document.createElement('a');a.href='#'+s.id;a.innerHTML=`<b>${c}</b>${r.join(' ')}`;$('.go',d).append(a)}
+for(const e of $$('[data-tex]')){if(window.katex)katex.render(e.dataset.tex,e,{displayMode:true,throwOnError:false,strict:false});else e.textContent=e.dataset.tex}
+for(const f of $$('.fig')){
+ const li=$$('li',f),g=$$('svg [data-k]',f),ol=$('ol',f),main=$('.main',f);let cur=-1,tm;
+ const wide=()=>ol.scrollWidth<=ol.clientWidth+4;
+ const set=(i,go)=>{cur=i;li.forEach((e,j)=>e.classList.toggle('on',j===i));const on=i<0?null:li[i].dataset.on.split(' ');g.forEach(e=>e.classList.toggle('off',!!on&&!on.includes(e.dataset.k)));main.textContent=i<0?'走一遍':i===li.length-1?'看全图':'下一步';if(go&&!wide())ol.scrollTo({left:i<0?0:li[i].offsetLeft-ol.offsetLeft,behavior:'smooth'})};
+ li.forEach((e,i)=>{e.addEventListener('click',()=>set(i===cur&&wide()?-1:i,true));e.addEventListener('keydown',v=>{if(v.key==='Enter'||v.key===' '){v.preventDefault();set(i,true)}})});
+ $$('[data-w]',f).forEach(b=>b.addEventListener('click',()=>{let n=cur+ +b.dataset.w;if(n>=li.length||n<0)n=-1;set(n,true)}));
+ ol.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{if(wide()||cur<0)return;const x=ol.scrollLeft;let b=0;li.forEach((e,i)=>{if(Math.abs(e.offsetLeft-ol.offsetLeft-x)<Math.abs(li[b].offsetLeft-ol.offsetLeft-x))b=i});if(ol.scrollLeft+ol.clientWidth>=ol.scrollWidth-4)b=li.length-1;if(b!==cur)set(b,false)},140)});
+ $$('svg [role=button]',f).forEach(e=>{const go=()=>{const k=e.dataset.k;let i=li.findIndex(l=>l.dataset.on.split(' ')[1]===k);if(i<0)i=li.findIndex(l=>l.dataset.on.split(' ').at(-1)===k);if(i<0)i=li.findIndex(l=>l.dataset.on.split(' ').includes(k));if(i<0)i=0;set(i,true)};e.addEventListener('click',go);e.addEventListener('keydown',v=>{if(v.key==='Enter'||v.key===' '){v.preventDefault();go()}})});
+}
+for(const e of $$('.pic svg [role=button]')){e.removeAttribute('role');e.removeAttribute('tabindex')}
+$('#mask').addEventListener('change',e=>document.body.classList.toggle('mask',e.target.checked));
+document.addEventListener('click',e=>{const f=e.target.closest('.fx');if(f&&document.body.classList.contains('mask'))f.classList.toggle('show')});
+const nav=$$('.nav a'),secs=$$('.day');
+const mark=()=>{let c=secs[0];for(const s of secs)if(s.getBoundingClientRect().top<160)c=s;nav.forEach(a=>{const on=a.getAttribute('href')==='#'+c.id;a.classList.toggle('on',on);if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')})};
+addEventListener('scroll',mark,{passive:true});mark();
+if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}
+}
+</script>
+</body>
+</html>
